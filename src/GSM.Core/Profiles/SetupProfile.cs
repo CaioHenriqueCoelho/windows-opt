@@ -19,6 +19,8 @@ public sealed class SetupProfile
     public List<string> Tweaks { get; set; } = [];
     /// <summary>Tweaks offered but unchecked by default (Extreme's advanced items).</summary>
     public List<string> OptInTweaks { get; set; } = [];
+    /// <summary>Windows apps to remove (package names from the curated catalog), e.g. after a format.</summary>
+    public List<string> RemoveApps { get; set; } = [];
     /// <summary>"cloudflare", "google" or null (don't touch DNS).</summary>
     public string? Dns { get; set; }
     public string? Description { get; set; }
@@ -66,6 +68,9 @@ public static class ProfileValidator
         var badTweak = p.Tweaks.Concat(p.OptInTweaks).FirstOrDefault(t => !tweakIds.Contains(t));
         if (badTweak is not null) throw new InvalidDataException($"Otimização desconhecida no perfil: {badTweak}");
         if (p.Dns is not null && !DnsPresets.Contains(p.Dns)) throw new InvalidDataException($"Preset de DNS desconhecido: {p.Dns}");
+        var removable = Apps.BuiltInAppCatalog.Apps.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var badRemove = (p.RemoveApps ??= []).FirstOrDefault(a => !removable.Contains(a));
+        if (badRemove is not null) throw new InvalidDataException($"App do Windows desconhecido no perfil: {badRemove}");
 
         return new()
         {
@@ -73,6 +78,7 @@ public static class ProfileValidator
             Apps = [.. p.Apps.Distinct()],
             Tweaks = [.. p.Tweaks.Distinct()],
             OptInTweaks = [.. p.OptInTweaks.Distinct().Except(p.Tweaks)],
+            RemoveApps = [.. p.RemoveApps.Distinct(StringComparer.OrdinalIgnoreCase)],
             Dns = p.Dns,
             Description = p.Description is { Length: > 0 } d ? d[..Math.Min(d.Length, 500)] : null,
         };
@@ -121,7 +127,7 @@ public sealed class ProfileStore(IReadOnlyList<CatalogApp> apps, IReadOnlyList<T
     {
         var name = $"{p.Name} (cópia)";
         for (var i = 2; Exists(name); i++) name = $"{p.Name} (cópia {i})";
-        return Save(new() { Name = name, Apps = [.. p.Apps], Tweaks = [.. p.Tweaks], OptInTweaks = [.. p.OptInTweaks], Dns = p.Dns, Description = p.Description });
+        return Save(new() { Name = name, Apps = [.. p.Apps], Tweaks = [.. p.Tweaks], OptInTweaks = [.. p.OptInTweaks], RemoveApps = [.. p.RemoveApps], Dns = p.Dns, Description = p.Description });
     }
 
     /// <summary>File name from the profile name, keeping it inside the folder whatever the name contains.</summary>

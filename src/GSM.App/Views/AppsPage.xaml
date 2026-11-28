@@ -1,0 +1,77 @@
+<Page x:Class="GSM.App.Views.AppsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Aplicativos do Windows" FontTypography="TitleLarge" />
+        <ui:TextBlock Text="Remova apps pré-instalados que você não usa. A remoção vale só para a sua conta, fica registrada no Histórico e pode ser desfeita. Remover apps não aumenta FPS: o ganho é menos itens no menu e menos atualizações em segundo plano."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+            <ui:Button Content="Remover selecionados" Appearance="Primary" Icon="{ui:SymbolIcon Delete24}" Command="{Binding RemoveSelectedCommand}" />
+            <ui:Button Content="Atualizar lista" Icon="{ui:SymbolIcon ArrowClockwise24}" Margin="8,0,0,0" Command="{Binding RefreshCommand}" />
+            <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="12,0,0,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+        <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,8,0,8" />
+
+        <ItemsControl ItemsSource="{Binding Groups}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,12" Padding="16,12">
+                        <StackPanel>
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Right" Content="Selecionar todos" IsChecked="{Binding AllSelected}"
+                                          AutomationProperties.Name="{Binding Title, StringFormat='Selecionar todos: {0}'}" />
+                                <StackPanel>
+                                    <ui:TextBlock Text="{Binding Title}" FontTypography="Subtitle" />
+                                    <ui:TextBlock Text="{Binding Description}" Appearance="Secondary" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Items}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4">
+                                            <ui:TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Appearance="Secondary" VerticalAlignment="Center" MaxWidth="300" TextTrimming="CharacterEllipsis" />
+                                            <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Title}">
+                                                <StackPanel>
+                                                    <ui:TextBlock Text="{Binding Title}" />
+                                                    <ui:TextBlock Text="{Binding Subtitle}" Appearance="Secondary" FontSize="12" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ui:TextBlock Text="Removidos pelo app" FontTypography="Subtitle" Margin="0,12,0,4" />
+        <ui:TextBlock Text="Reinstala a partir dos arquivos que o Windows mantém no disco. Se não estiverem mais lá, use a Microsoft Store."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <ItemsControl ItemsSource="{Binding Removed}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,6" Padding="16,8">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="Restaurar" VerticalAlignment="Center"
+                                       AutomationProperties.Name="{Binding Title, StringFormat='Restaurar app: {0}'}"
+                                       Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                            <StackPanel>
+                                <ui:TextBlock Text="{Binding Title}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="{Binding When}" Appearance="Secondary" FontSize="12" />
+                            </StackPanel>
+                        </DockPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</Page>

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GSM.Core.Apps;
 using GSM.Core.Execution;
 using GSM.Core.Hardware;
 using GSM.Core.Installation;
@@ -27,6 +28,8 @@ public sealed partial class PlanItemViewModel : ObservableObject
     /// <summary>Already in the desired state — still part of the setup when saving it as a profile.</summary>
     public bool IsSatisfied { get; init; }
     public bool CanSelect => Blocked is null;
+    /// <summary>For "remove Windows app" items: the catalog package name saved in profiles.</summary>
+    public string? RemoveAppName { get; init; }
     public bool HasRisk => !string.IsNullOrEmpty(Risk);
 
     [ObservableProperty] private bool _isSelected;
@@ -35,7 +38,7 @@ public sealed partial class PlanItemViewModel : ObservableObject
 
 public sealed partial class MySetupViewModel(
     ProfileStore store, TweakActions actions, WingetService winget, HardwareService hardware, NetworkService network,
-    ILogger<MySetupViewModel> log) : ObservableObject
+    AppxService appx, ILogger<MySetupViewModel> log) : ObservableObject
 {
     private static readonly IReadOnlyList<CatalogApp> Catalog = AppCatalog.Load();
 
@@ -43,6 +46,7 @@ public sealed partial class MySetupViewModel(
     public ObservableCollection<SetupProfile> CustomProfiles { get; } = [];
     public ObservableCollection<PlanItemViewModel> PlanApps { get; } = [];
     public ObservableCollection<PlanItemViewModel> PlanTweaks { get; } = [];
+    public ObservableCollection<PlanItemViewModel> PlanRemovals { get; } = [];
 
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private string _newProfileName = "";
@@ -74,14 +78,17 @@ public sealed partial class MySetupViewModel(
         ReviewStatus = "Diagnosticando o computador (hardware, programas instalados, estado atual de cada ajuste)…";
         PlanApps.Clear();
         PlanTweaks.Clear();
+        PlanRemovals.Clear();
         try
         {
             var snapshot = await hardware.GetAsync(refresh: true);
             var appStates = p.Apps.Count > 0 ? await winget.DetectAsync(Catalog.Where(a => p.Apps.Contains(a.Key)), CancellationToken.None) : [];
             var (apps, tweaks) = await Task.Run(() => BuildPlan(p, snapshot, appStates));
+            var removals = p.RemoveApps.Count > 0 ? await Task.Run(() => BuildRemovals(p)) : [];
             foreach (var i in apps) PlanApps.Add(i);
             foreach (var i in tweaks) PlanTweaks.Add(i);
-            var sel = apps.Concat(tweaks).Count(i => i.IsSelected);
+            foreach (var i in removals) PlanRemovals.Add(i);
+            var sel = apps.Concat(tweaks).Concat(removals).Count(i => i.IsSelected);
             ReviewStatus = $"{sel} alteração(ões) proposta(s). Desmarque o que não quiser. Itens bloqueados mostram o motivo.";
         }
         catch (Exception ex)
@@ -120,6 +127,29 @@ public sealed partial class MySetupViewModel(
                 tweaks.Add(TweakItem(DnsSetting.Tweak(a, network.Dns(a.Id), servers, preset == "google" ? "Google" : "Cloudflare"), s, optIn: false));
         }
         return (apps, tweaks);
+    }
+
+    /// <summary>One listing of installed apps for all removals (each AppxSetting read would run PowerShell again).</summary>
+    private List<PlanItemViewModel> BuildRemovals(SetupProfile p)
+    {
+        var installed = appx.List();
+        var items = new List<PlanItemViewModel>();
+        foreach (var name in p.RemoveApps)
+        {
+            if (BuiltInAppCatalog.Apps.FirstOrDefault(a => a.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) is not { } app) continue;
+            var matches = installed.Where(i => app.Matches(i.Name) && BuiltInAppCatalog.IsOffered(i)).ToList();
+            if (matches.Count == 0)
+                items.Add(new() { Name = $"Remover app: {app.FriendlyName}", Detail = app.Description, Blocked = "Já removido / não instalado", IsSatisfied = true, RemoveAppName = app.Name });
+            foreach (var pkg in matches)
+                items.Add(new()
+                {
+                    Tweak = AppxSetting.RemoveTweak(pkg, appx), RemoveAppName = app.Name,
+                    Name = $"Remover app: {app.FriendlyName}", Detail = $"Instalado ({pkg.Version})  →  Removido",
+                    Risk = app.Advice == AppAdvice.KeepForGaming ? "Jogos Xbox/Game Pass podem depender deste app." : null,
+                    IsSelected = true,
+                });
+        }
+        return items;
     }
 
     private static PlanItemViewModel TweakItem(Tweak t, SystemSnapshot s, bool optIn)
@@ -163,7 +193,7 @@ public sealed partial class MySetupViewModel(
     private async Task ApplyPlanAsync()
     {
         var apps = PlanApps.Where(i => i.IsSelected && i.CanSelect).ToList();
-        var tweaks = PlanTweaks.Where(i => i.IsSelected && i.CanSelect).ToList();
+        var tweaks = PlanTweaks.Concat(PlanRemovals).Where(i => i.IsSelected && i.CanSelect).ToList();
         if (apps.Count + tweaks.Count == 0) { ReviewStatus = "Nada selecionado."; return; }
         if (tweaks.Any(i => i.Tweak!.RequiresAdmin) && !TweakActions.EnsureAdmin()) return;
 
@@ -236,6 +266,7 @@ public sealed partial class MySetupViewModel(
             // Advanced items are active only if the user ticked them; ones merely already in place stay opt-in.
             Tweaks = [.. PlanTweaks.Where(i => Wanted(i) && !i.Tweak!.Id.StartsWith("dns:") && (i.IsSelected || !IsAdvanced(i.Tweak))).Select(i => i.Tweak!.Id)],
             OptInTweaks = [.. PlanTweaks.Where(i => i.IsSatisfied && !i.IsSelected && IsAdvanced(i.Tweak!)).Select(i => i.Tweak!.Id)],
+            RemoveApps = [.. PlanRemovals.Where(Wanted).Select(i => i.RemoveAppName!).Distinct()],
             Dns = dnsServers == string.Join(",", DnsPresets.Google) ? "google" : dnsServers is null ? null : "cloudflare",
         });
     }
@@ -255,6 +286,11 @@ public sealed partial class MySetupViewModel(
                 .Where(t => { try { return t.GetState().IsApplied; } catch { return false; } })
                 .ToList());
             var dns = NetworkService.GetAdapters().Where(a => a.Gateways.Count > 0).Select(a => string.Join(",", a.Dns)).FirstOrDefault();
+            // Windows apps from the catalog that are absent here = removed on this PC; never the ones games need.
+            var installedApps = await Task.Run(appx.List);
+            var removeApps = BuiltInAppCatalog.Apps
+                .Where(a => a.Advice != AppAdvice.KeepForGaming && !a.Name.EndsWith('*') && !installedApps.Any(i => a.Matches(i.Name)))
+                .Select(a => a.Name).ToList();
             SaveProfile(new()
             {
                 Name = NewProfileName,
@@ -262,6 +298,7 @@ public sealed partial class MySetupViewModel(
                 // Advanced/security-related states found on this PC were not necessarily chosen: keep them opt-in.
                 Tweaks = [.. applied.Where(t => !IsAdvanced(t)).Select(t => t.Id)],
                 OptInTweaks = [.. applied.Where(IsAdvanced).Select(t => t.Id)],
+                RemoveApps = removeApps,
                 Dns = dns == string.Join(",", DnsPresets.Cloudflare) ? "cloudflare" : dns == string.Join(",", DnsPresets.Google) ? "google" : null,
             });
         }

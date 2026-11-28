@@ -118,6 +118,8 @@
             <ItemsControl ItemsSource="{Binding PlanApps}" ItemTemplate="{StaticResource PlanItem}" />
             <ui:TextBlock Text="Otimizações" FontTypography="BodyStrong" Margin="0,8,0,6" />
             <ItemsControl ItemsSource="{Binding PlanTweaks}" ItemTemplate="{StaticResource PlanItem}" />
+            <ui:TextBlock Text="Apps do Windows a remover" FontTypography="BodyStrong" Margin="0,8,0,6" />
+            <ItemsControl ItemsSource="{Binding PlanRemovals}" ItemTemplate="{StaticResource PlanItem}" />
         </StackPanel>
     </StackPanel>
 </Page>

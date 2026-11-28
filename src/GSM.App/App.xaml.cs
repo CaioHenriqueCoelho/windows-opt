@@ -66,6 +66,8 @@ public partial class App : Application
                 s.AddSingleton(sp => new ProfileStore(AppCatalog.Load(), sp.GetRequiredService<TweakEngine>().Catalog,
                     sp.GetRequiredService<ILogger<ProfileStore>>()));
                 s.AddSingleton<MySetupViewModel>();
+                s.AddSingleton<GSM.Core.Apps.AppxService>();
+                s.AddSingleton<AppsViewModel>();
                 s.AddSingleton<PresentMonService>();
                 s.AddSingleton(_ => new BenchmarkStore());
                 s.AddSingleton<BenchmarkViewModel>();

@@ -25,6 +25,7 @@
                 <ui:NavigationViewItem Content="Dashboard" TargetPageType="{x:Type views:DashboardPage}" Icon="{ui:SymbolIcon Home24}" />
                 <ui:NavigationViewItem Content="Hardware" TargetPageType="{x:Type views:HardwarePage}" Icon="{ui:SymbolIcon DeveloperBoard24}" />
                 <ui:NavigationViewItem Content="Instalações" TargetPageType="{x:Type views:InstallPage}" Icon="{ui:SymbolIcon ArrowDownload24}" />
+                <ui:NavigationViewItem Content="Aplicativos do Windows" TargetPageType="{x:Type views:AppsPage}" Icon="{ui:SymbolIcon Apps24}" />
                 <ui:NavigationViewItem Content="Otimização Windows" TargetPageType="{x:Type views:WindowsTweaksPage}" Icon="{ui:SymbolIcon Gauge24}" />
                 <ui:NavigationViewItem Content="Otimização avançada" TargetPageType="{x:Type views:AdvancedTweaksPage}" Icon="{ui:SymbolIcon Rocket24}" />
                 <ui:NavigationViewItem Content="Rede" TargetPageType="{x:Type views:NetworkPage}" Icon="{ui:SymbolIcon Globe24}" />

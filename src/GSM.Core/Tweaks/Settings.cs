@@ -198,6 +198,8 @@ public static class SettingFactory
         _ when target.StartsWith("bcd:") && runner is not null => new BcdSetting(target[4..], runner),
         _ when target.StartsWith("dns:") && runner is not null && Guid.TryParse(target[4..].Trim('{', '}'), out _) =>
             new Network.DnsSetting(target[4..], runner),
+        _ when target.StartsWith("appx:") && runner is not null && Apps.AppxService.FamilyNamePattern().IsMatch(target[5..]) =>
+            new Apps.AppxSetting(target[5..], new Apps.AppxService(runner)),
         _ => throw new FormatException($"Alvo desconhecido: {target}"),
     };
 }

@@ -9,7 +9,7 @@ public partial class MainWindow : FluentWindow
     /// <summary>Every page reachable from the sidebar; registered in DI so pages can take services.</summary>
     public static readonly Type[] PageTypes =
     [
-        typeof(DashboardPage), typeof(HardwarePage), typeof(InstallPage), typeof(WindowsTweaksPage),
+        typeof(DashboardPage), typeof(HardwarePage), typeof(InstallPage), typeof(AppsPage), typeof(WindowsTweaksPage),
         typeof(AdvancedTweaksPage), typeof(NetworkPage), typeof(CleanupPage), typeof(BenchmarkPage),
         typeof(MySetupPage), typeof(HistoryPage), typeof(SettingsPage),
     ];
