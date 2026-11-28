@@ -141,4 +141,22 @@ public class StartupAndNetworkTests
         Assert.IsType<DnsSetting>(SettingFactory.FromTarget("dns:{6B29FC40-CA47-1067-B31D-00DD010662DA}", runner));
         Assert.Throws<FormatException>(() => SettingFactory.FromTarget("dns:Ethernet; whoami", runner));
     }
+
+    [Fact]
+    public async Task Top_cpu_processes_finds_a_process_actively_burning_cpu_and_respects_the_threshold()
+    {
+        // Spin a thread that is guaranteed to show up as CPU activity during the sampling window.
+        using var cts = new System.Threading.CancellationTokenSource();
+        var busy = Task.Run(() => { while (!cts.Token.IsCancellationRequested) { } }, cts.Token);
+        try
+        {
+            var busyPid = Environment.ProcessId;
+            var found = await NetworkService.TopCpuProcessesAsync(TimeSpan.FromMilliseconds(800), minPercent: 1, CancellationToken.None);
+            Assert.Contains(found, p => p.Pid == busyPid);
+
+            var strict = await NetworkService.TopCpuProcessesAsync(TimeSpan.FromMilliseconds(200), minPercent: 1_000_000, CancellationToken.None);
+            Assert.Empty(strict);
+        }
+        finally { cts.Cancel(); await busy; }
+    }
 }

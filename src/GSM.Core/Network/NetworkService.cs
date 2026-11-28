@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Management;
 using System.Net;
@@ -19,6 +20,7 @@ public sealed record PingStats(string Host, int Sent, int Received, long Min, lo
 }
 
 public sealed record ProcessConnections(int Pid, string Process, int Tcp, int Udp);
+public sealed record ProcessActivity(int Pid, string Process, double CpuPercent, long WorkingSetBytes);
 public sealed record NicPowerSetting(string Adapter, string Setting, string Value);
 
 public static class DnsPresets
@@ -164,6 +166,43 @@ public sealed class NetworkService
     {
         try { using var p = Process.GetProcessById(pid); return p.ProcessName; }
         catch (ArgumentException) { return $"PID {pid}"; }
+    }
+
+    /// <summary>
+    /// Who is actually busy right now: samples every process' CPU time twice, <paramref name="window"/> apart, and
+    /// returns the ones that used more than <paramref name="minPercent"/> of a core's worth, worst first. Run this
+    /// while a game is running to see what else is competing with it — the game itself will show up too.
+    /// </summary>
+    public static async Task<List<ProcessActivity>> TopCpuProcessesAsync(TimeSpan window, double minPercent, CancellationToken ct)
+    {
+        var before = new Dictionary<int, TimeSpan>();
+        foreach (var p in Process.GetProcesses())
+            using (p) { if (TryCpuTime(p, out var t)) before[p.Id] = t; }
+
+        await Task.Delay(window, ct);
+
+        var cores = Environment.ProcessorCount;
+        var result = new List<ProcessActivity>();
+        foreach (var p in Process.GetProcesses())
+        {
+            using (p)
+            {
+                if (!before.TryGetValue(p.Id, out var t0) || !TryCpuTime(p, out var t1)) continue;
+                var pct = 100.0 * (t1 - t0).TotalMilliseconds / (window.TotalMilliseconds * cores);
+                if (pct < minPercent) continue;
+                long ws;
+                try { ws = p.WorkingSet64; } catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { ws = 0; }
+                result.Add(new(p.Id, p.ProcessName, pct, ws));
+            }
+        }
+        return [.. result.OrderByDescending(x => x.CpuPercent)];
+
+        // Some elevated/system processes throw Win32Exception here when the app itself isn't elevated.
+        static bool TryCpuTime(Process p, out TimeSpan t)
+        {
+            try { t = p.TotalProcessorTime; return true; }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { t = default; return false; }
+        }
     }
 
     /// <summary>Power-saving related advanced properties of the NIC driver (read-only diagnostic).</summary>

@@ -2,9 +2,11 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:local="clr-namespace:GSM.App.Views"
       Foreground="{DynamicResource TextFillColorPrimaryBrush}">
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <local:BytesToMb x:Key="BytesToMb" />
     </Page.Resources>
     <StackPanel Margin="32">
         <ui:TextBlock Text="Rede" FontTypography="TitleLarge" />
@@ -83,6 +85,31 @@
                         <DockPanel Margin="0,2">
                             <ui:TextBlock DockPanel.Dock="Right" Appearance="Secondary">
                                 <Run Text="TCP " /><Run Text="{Binding Tcp, Mode=OneWay}" /><Run Text="  ·  UDP " /><Run Text="{Binding Udp, Mode=OneWay}" />
+                            </ui:TextBlock>
+                            <ui:TextBlock>
+                                <Run Text="{Binding Process, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  (PID " /><Run Text="{Binding Pid, Mode=OneWay}" /><Run Text=")" />
+                            </ui:TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ui:Card>
+
+        <!-- Processos com mais uso de CPU -->
+        <DockPanel Margin="0,24,0,8">
+            <ui:Button DockPanel.Dock="Right" Content="Amostrar 3s" Command="{Binding TopCpuCommand}" />
+            <StackPanel>
+                <ui:TextBlock Text="Processos com mais uso de CPU" FontTypography="Subtitle" />
+                <ui:TextBlock Text="Mede quem está usando CPU agora (janela de 3 segundos). Deixe um jogo aberto e amostre de novo para ver o que compete com ele." Appearance="Secondary" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+        <ui:Card Padding="16,8">
+            <ItemsControl ItemsSource="{Binding TopCpu}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2">
+                            <ui:TextBlock DockPanel.Dock="Right" Appearance="Secondary">
+                                <Run Text="{Binding CpuPercent, Mode=OneWay, StringFormat='{}{0:0.0}%'}" /><Run Text="  ·  " /><Run Text="{Binding WorkingSetBytes, Mode=OneWay, Converter={StaticResource BytesToMb}, StringFormat='{}{0:0} MB'}" />
                             </ui:TextBlock>
                             <ui:TextBlock>
                                 <Run Text="{Binding Process, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  (PID " /><Run Text="{Binding Pid, Mode=OneWay}" /><Run Text=")" />

@@ -116,6 +116,25 @@ public sealed partial class NetworkViewModel(NetworkService network, TweakAction
         foreach (var c in list.Take(25)) Connections.Add(c);
     }
 
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(TopCpuCommand))] private bool _isSamplingCpu;
+    public ObservableCollection<ProcessActivity> TopCpu { get; } = [];
+
+    [RelayCommand(CanExecute = nameof(NotSamplingCpu))]
+    private async Task TopCpuAsync()
+    {
+        IsSamplingCpu = true;
+        try
+        {
+            // Deixe o jogo aberto: ele aparece nesta lista junto com qualquer coisa que esteja competindo com ele.
+            var list = await NetworkService.TopCpuProcessesAsync(TimeSpan.FromSeconds(3), minPercent: 0.3, CancellationToken.None);
+            TopCpu.Clear();
+            foreach (var p in list.Take(15)) TopCpu.Add(p);
+        }
+        finally { IsSamplingCpu = false; }
+    }
+
+    private bool NotSamplingCpu => !IsSamplingCpu;
+
     [RelayCommand]
     private Task DnsCloudflareAsync(AdapterViewModel a) => SetDnsAsync(a, DnsPresets.Cloudflare, "Cloudflare");
     [RelayCommand]
