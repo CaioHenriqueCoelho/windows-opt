@@ -1,6 +1,6 @@
 # Gaming Setup Manager — Guia de uso
 
-Versão 1.1.0 · Windows 10/11 x64
+Versão 1.2.0 · Windows 10/11 x64
 
 ## Instalação
 
