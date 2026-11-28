@@ -62,6 +62,7 @@ public sealed partial class HardwareViewModel(HardwareService hardware, ILogger<
                 new("Modelo", g.Name), new("Fabricante", g.Vendor),
                 new("Memória de vídeo", g.VramBytes is { } v ? Gb(v) : "—"),
                 new("Driver", $"{g.DriverVersion} ({Date(g.DriverDate)})"),
+                new("Resizable BAR", g.ResizableBar switch { true => "Ativo", false => "Desativado", null => "Não verificável" }),
             ]);
 
         if (s.Board is { } b)

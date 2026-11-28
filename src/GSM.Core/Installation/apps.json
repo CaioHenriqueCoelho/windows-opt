@@ -35,6 +35,8 @@
   { "key": "rtss", "name": "RivaTuner Statistics Server", "category": "Ferramentas", "wingetId": "Guru3D.RTSS", "arpPattern": "^RivaTuner Statistics Server" },
   { "key": "crystaldiskinfo", "name": "CrystalDiskInfo", "category": "Ferramentas", "wingetId": "CrystalDewWorld.CrystalDiskInfo", "arpPattern": "^CrystalDiskInfo" },
   { "key": "capframex", "name": "CapFrameX", "category": "Ferramentas", "wingetId": "CXWorld.CapFrameX", "arpPattern": "^CapFrameX" },
+  { "key": "ddu", "name": "Display Driver Uninstaller (DDU)", "category": "Ferramentas", "wingetId": "Wagnardsoft.DisplayDriverUninstaller",
+    "note": "Remove o driver de vídeo por completo para uma instalação limpa. Use ao trocar de placa ou com problemas persistentes após atualizar o driver, de preferência no Modo de Segurança — não é necessário em toda atualização." },
 
   { "key": "vcredist-x64", "name": "Visual C++ 2015-2022 (x64)", "category": "Componentes", "wingetId": "Microsoft.VCRedist.2015+.x64",
     "arpPattern": "^Microsoft Visual C\\+\\+ (2015-20\\d\\d|v14) Redistributable \\(x64\\)" },

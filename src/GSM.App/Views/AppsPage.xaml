@@ -18,6 +18,11 @@
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
         </StackPanel>
         <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <ui:TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Pesquisar app pelo nome…"
+                    Icon="{ui:SymbolIcon Search24}" ClearButtonEnabled="True" Margin="0,0,0,12" Width="420" HorizontalAlignment="Left"
+                    AutomationProperties.Name="Pesquisar app" />
+        <ui:TextBlock Text="Nenhum app encontrado com esse nome." Appearance="Secondary" Margin="0,0,0,12"
+                      Visibility="{Binding NoMatches, Converter={StaticResource BoolToVis}}" />
 
         <ItemsControl ItemsSource="{Binding Groups}">
             <ItemsControl.ItemTemplate>

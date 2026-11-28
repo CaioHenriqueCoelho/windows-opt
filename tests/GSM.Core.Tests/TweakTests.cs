@@ -58,6 +58,17 @@ public class RegistrySettingTests
     }
 
     [Fact]
+    public void Mouse_acceleration_values_are_validated()
+    {
+        Assert.Equal([6, 10, 1], MouseAccelerationSetting.Parse("6,10,1"));
+        Assert.Throws<ArgumentException>(() => MouseAccelerationSetting.Parse("1,2"));
+        Assert.Throws<ArgumentException>(() => MouseAccelerationSetting.Parse("-1,0,0"));
+        Assert.Throws<ArgumentException>(() => MouseAccelerationSetting.Parse("a,b,c"));
+        Assert.Matches(@"^\d+,\d+,\d+$", new MouseAccelerationSetting().Read()!); // reads the live value without changing it
+        Assert.IsType<MouseAccelerationSetting>(SettingFactory.FromTarget("mouse:acceleration"));
+    }
+
+    [Fact]
     public void Bcd_parsing()
     {
         const string output = "Carregador de Inicialização do Windows\r\n-------------------\r\nidentifier              {current}\r\nuseplatformclock        Sim\r\nnx                      OptIn\r\n";

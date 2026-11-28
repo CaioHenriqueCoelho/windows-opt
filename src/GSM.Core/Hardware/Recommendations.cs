@@ -19,6 +19,18 @@ public static class Recommendations
                 $"{d.Monitor} ({d.Width}×{d.Height}) não está na frequência máxima. Ajuste em Configurações > Vídeo > Configurações avançadas de vídeo.",
                 "Abrir configurações de vídeo", "ms-settings:display-advanced"));
 
+        // Blur Busters "G-SYNC 101" measurements: VRR + V-Sync on in the driver + FPS cap at least 3 below refresh.
+        var highRefresh = s.Displays.Where(d => d.MaxHz >= 100).ToList();
+        if (highRefresh.Count > 0 && s.Gpus.Any(g => IsDedicatedVendor(g.Vendor)))
+        {
+            var caps = string.Join("; ", highRefresh.Select(d => $"{d.Device} ({d.MaxHz} Hz): limite em {VrrFpsCap(d.MaxHz)} FPS"));
+            list.Add(new(Severity.Info, "Ajuste recomendado para monitor G-SYNC/FreeSync",
+                $"Se o monitor tem G-SYNC/FreeSync: ative-o no painel da placa de vídeo, deixe a Sincronização Vertical LIGADA no painel do driver " +
+                $"(desligada nos jogos) e limite o FPS pelo menos 3 abaixo da frequência — {caps}. Use o limitador do jogo ou NVIDIA Reflex quando houver. " +
+                "Testes de latência da Blur Busters mostram que assim não há tearing nem o atraso do V-Sync tradicional.",
+                "Ver o guia da Blur Busters", BlurBustersGuide));
+        }
+
         if (s.Memory.Count > 0)
         {
             var slow = s.Memory.FirstOrDefault(m => m.RatedMts > 0 && m.ConfiguredMts > 0 && m.ConfiguredMts < m.RatedMts * 0.95);
@@ -40,7 +52,11 @@ public static class Recommendations
             if (g.Name.Contains("Microsoft Basic Display", StringComparison.OrdinalIgnoreCase))
                 list.Add(new(Severity.Critical, "Driver de vídeo não instalado",
                     "O Windows está usando o driver genérico. Instale o driver do fabricante da GPU (veja Instalações)."));
-            else if (IsDedicatedVendor(g.Vendor) && g.DriverDate is { } date && (now - date).TotalDays > 180)
+            else if (g.ResizableBar == false)
+                list.Add(new(Severity.Info, $"Resizable BAR desativado ({g.Name})",
+                    "Ative \"Above 4G Decoding\" e \"Re-Size BAR Support\" na BIOS (CSM desligado). Em testes da TechPowerUp o ganho médio foi de 2–4%, " +
+                    "chegando a ~20% em alguns jogos; o driver NVIDIA só usa nos jogos em que foi validado."));
+            if (IsDedicatedVendor(g.Vendor) && g.DriverDate is { } date && (now - date).TotalDays > 180)
                 list.Add(new(Severity.Info, $"Driver de vídeo de {date:dd/MM/yyyy}",
                     $"{g.Name}: driver com mais de 6 meses. Drivers novos costumam trazer otimizações para jogos recentes."));
         }
@@ -64,6 +80,11 @@ public static class Recommendations
 
         return [.. list.OrderByDescending(r => r.Severity)];
     }
+
+    public const string BlurBustersGuide = "https://blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/";
+
+    /// <summary>Blur Busters: cap at least 3 FPS below the maximum refresh rate to stay inside the VRR range.</summary>
+    public static int VrrFpsCap(int refreshHz) => refreshHz - 3;
 
     private static bool IsDedicatedVendor(string vendor) =>
         vendor.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ||

@@ -53,8 +53,9 @@ public sealed partial class DashboardViewModel(HardwareService hardware, ILogger
 
             Recommendations.Clear();
             foreach (var r in Core.Hardware.Recommendations.Evaluate(s, DateTime.Now)) Recommendations.Add(new(r));
-            AllGood = Recommendations.Count == 0;
-            Status = AllGood ? "Nenhum problema encontrado no diagnóstico." : $"{Recommendations.Count} recomendação(ões) encontrada(s).";
+            AllGood = Recommendations.All(r => r.Rec.Severity == Severity.Info); // tips alone don't mean something is wrong
+            var problems = Recommendations.Count(r => r.Rec.Severity != Severity.Info);
+            Status = $"{problems} problema(s) e {Recommendations.Count - problems} dica(s).";
         }
         catch (Exception ex)
         {
@@ -70,7 +71,8 @@ public sealed partial class DashboardViewModel(HardwareService hardware, ILogger
     [RelayCommand]
     private void OpenAction(string uri)
     {
-        if (!uri.StartsWith("ms-settings:", StringComparison.Ordinal)) return; // recommendations only link to Windows Settings
+        // Only Windows Settings pages and the one cited guide; recommendations never open arbitrary links.
+        if (!uri.StartsWith("ms-settings:", StringComparison.Ordinal) && uri != Core.Hardware.Recommendations.BlurBustersGuide) return;
         Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true });
     }
 }

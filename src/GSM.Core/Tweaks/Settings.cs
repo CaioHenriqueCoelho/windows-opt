@@ -186,6 +186,44 @@ public sealed class ActivePowerPlanSetting : ISetting
     }
 }
 
+/// <summary>
+/// mouse:acceleration — "threshold1,threshold2,acceleration" as SPI_GETMOUSE reports it. Windows' "Enhance pointer
+/// precision" is acceleration ≠ 0 (default "6,10,1"). Written with SPI_SETMOUSE so it applies now and persists.
+/// </summary>
+public sealed class MouseAccelerationSetting : ISetting
+{
+    public const string Off = "0,0,0";
+    private const uint SpiGetMouse = 0x0003, SpiSetMouse = 0x0004, SpifUpdateIniFile = 0x01, SpifSendChange = 0x02;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SystemParametersInfo(uint action, uint param, int[] values, uint winIni);
+
+    public string Target => "mouse:acceleration";
+
+    public string? Read()
+    {
+        var v = new int[3];
+        if (!SystemParametersInfo(SpiGetMouse, 0, v, 0)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        return string.Join(",", v);
+    }
+
+    public void Write(string? value)
+    {
+        var v = Parse(value ?? throw new ArgumentNullException(nameof(value)));
+        if (!SystemParametersInfo(SpiSetMouse, 0, v, SpifUpdateIniFile | SpifSendChange))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    }
+
+    /// <summary>Three small non-negative integers (thresholds up to a few dozen, acceleration 0–2); anything else is refused.</summary>
+    public static int[] Parse(string value)
+    {
+        var parts = value.Split(',');
+        if (parts.Length != 3 || !parts.All(p => int.TryParse(p, out var n) && n is >= 0 and <= 100))
+            throw new ArgumentException($"Valor inválido para aceleração do mouse: {value}");
+        return [.. parts.Select(int.Parse)];
+    }
+}
+
 public static class SettingFactory
 {
     /// <summary>Recreates a setting from its target. BCD and DNS run tools, so they need the runner.</summary>
@@ -195,6 +233,7 @@ public static class SettingFactory
         _ when target.StartsWith("dx:") => new DirectXGlobalSetting(target[3..]),
         _ when target.StartsWith("power:") => PowerSetting.Parse(target),
         "powerplan:active" => new ActivePowerPlanSetting(),
+        "mouse:acceleration" => new MouseAccelerationSetting(),
         _ when target.StartsWith("bcd:") && runner is not null => new BcdSetting(target[4..], runner),
         _ when target.StartsWith("dns:") && runner is not null && Guid.TryParse(target[4..].Trim('{', '}'), out _) =>
             new Network.DnsSetting(target[4..], runner),

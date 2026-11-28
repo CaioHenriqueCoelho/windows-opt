@@ -1,7 +1,8 @@
 namespace GSM.Core.Hardware;
 
 public sealed record CpuInfo(string Name, string Manufacturer, int Cores, int Threads, int MaxClockMhz);
-public sealed record GpuInfo(string Name, string Vendor, string DriverVersion, DateTime? DriverDate, long? VramBytes);
+/// <summary><paramref name="ResizableBar"/>: null when unknown (only NVIDIA can be checked, via nvidia-smi).</summary>
+public sealed record GpuInfo(string Name, string Vendor, string DriverVersion, DateTime? DriverDate, long? VramBytes, bool? ResizableBar = null);
 public sealed record BoardInfo(string Manufacturer, string Product, string BiosVendor, string BiosVersion, DateTime? BiosDate);
 /// <summary>SmbiosType: 26 = DDR4, 34 = DDR5 (SMBIOS spec).</summary>
 public sealed record MemoryModule(string Slot, long CapacityBytes, int RatedMts, int ConfiguredMts, string Manufacturer, string PartNumber, int SmbiosType);

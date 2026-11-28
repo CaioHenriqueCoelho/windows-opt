@@ -20,8 +20,35 @@ public class RecommendationsTests
             Windows = new("Windows 11", "Pro", "25H2", 26200, 1),
             SystemDriveFreeBytes = 500, SystemDriveTotalBytes = 1000,
         };
-        Assert.Empty(Eval(s));
+        // A healthy high-refresh PC with a dedicated GPU gets only the VRR tip, never a problem.
+        var tips = Eval(s);
+        Assert.All(tips, r => Assert.Equal(Severity.Info, r.Severity));
+        Assert.Contains(tips, r => r.Detail.Contains("162 FPS")); // 165 Hz → cap 3 below
     }
+
+    [Fact]
+    public void Vrr_tip_only_for_high_refresh_with_dedicated_gpu()
+    {
+        var nvidia = new GpuInfo("RTX", "NVIDIA", "32", Now, null);
+        Assert.DoesNotContain(Eval(new() { Displays = [new("D1", "M", "G", 1920, 1080, 60, 60, true)], Gpus = [nvidia] }), r => r.Title.Contains("G-SYNC"));
+        Assert.DoesNotContain(Eval(new() { Displays = [new("D1", "M", "G", 1920, 1080, 144, 144, true)] }), r => r.Title.Contains("G-SYNC"));
+        Assert.Contains(Eval(new() { Displays = [new("D1", "M", "G", 1920, 1080, 360, 360, true)], Gpus = [nvidia] }), r => r.Detail.Contains("357 FPS"));
+    }
+
+    [Fact]
+    public void Resizable_bar_off_is_flagged_but_unknown_is_not()
+    {
+        Assert.Contains(Eval(new() { Gpus = [new("RTX", "NVIDIA", "32", Now, null, ResizableBar: false)] }), r => r.Title.Contains("Resizable BAR"));
+        Assert.DoesNotContain(Eval(new() { Gpus = [new("RTX", "NVIDIA", "32", Now, null, ResizableBar: true)] }), r => r.Title.Contains("Resizable BAR"));
+        Assert.DoesNotContain(Eval(new() { Gpus = [new("RX", "AMD", "32", Now, null)] }), r => r.Title.Contains("Resizable BAR"));
+    }
+
+    [Theory]
+    [InlineData("    BAR1 Memory Usage\r\n        Total                             : 8192 MiB\r\n        Used : 1 MiB\r\n", true)]
+    [InlineData("    BAR1 Memory Usage\n        Total                             : 256 MiB\n", false)]
+    [InlineData("no bar section here", null)]
+    public void Parses_nvidia_smi_bar1(string output, bool? expected) =>
+        Assert.Equal(expected, HardwareService.ResizableBarFromNvidiaSmi(output));
 
     [Fact]
     public void Flags_monitor_below_max_refresh_but_not_59_vs_60()

@@ -98,6 +98,20 @@ public static class TweakCatalog
         },
         new()
         {
+            Id = "gaming.mouse-acceleration-off",
+            Meta = new("Aceleração do mouse desligada",
+                "Desmarca \"Aumentar precisão do ponteiro\" (a aceleração do mouse do Windows).",
+                "Fazer o cursor andar sempre a mesma distância para o mesmo movimento da mão.",
+                "Mira mais consistente e memória muscular em jogos que usam o cursor do Windows. Jogos com \"raw input\" já ignoram essa opção.",
+                "O ponteiro fica mais lento em movimentos rápidos no Windows; ajuste a velocidade/DPI se preferir. Questão de gosto fora dos jogos.",
+                "Windows 10 e 11. Aplica na hora, sem reiniciar.", false,
+                "Microsoft Learn — \"Taking Advantage of High-Definition Mouse Movement\" (raw input); explicações de How-To Geek e Tom's Hardware.",
+                Evidence.DependenteDeJogo, TweakCategory.Gaming),
+            AppliedLabel = "Desligada", NotAppliedLabel = "Ligada",
+            Values = () => [(new MouseAccelerationSetting(), MouseAccelerationSetting.Off)],
+        },
+        new()
+        {
             Id = "gaming.windowed-optimizations",
             Meta = new("Otimizações para jogos em janela",
                 "Usa o modelo de apresentação \"flip\" em jogos DirectX 10/11 em janela ou tela cheia sem bordas.",

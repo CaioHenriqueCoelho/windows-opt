@@ -6,8 +6,29 @@ using Microsoft.Win32;
 namespace GSM.Core.Hardware;
 
 /// <summary>Read-only hardware/system detection (WMI, registry, Win32). Each section fails on its own.</summary>
-public sealed partial class HardwareService(ILogger<HardwareService> log)
+public sealed partial class HardwareService(ILogger<HardwareService> log, Execution.ProcessRunner runner)
 {
+    private static readonly string NvidiaSmi = Path.Combine(Environment.SystemDirectory, "nvidia-smi.exe"); // installed by the NVIDIA driver
+
+    /// <summary>BAR1 = how much VRAM the CPU can map at once; above 256 MiB means Resizable BAR is active.</summary>
+    public static bool? ResizableBarFromNvidiaSmi(string output)
+    {
+        var lines = output.Split('\n');
+        var i = Array.FindIndex(lines, l => l.Contains("BAR1 Memory Usage"));
+        if (i < 0) return null;
+        var total = lines.Skip(i + 1).Take(3).FirstOrDefault(l => l.TrimStart().StartsWith("Total"));
+        var m = total is null ? null : System.Text.RegularExpressions.Regex.Match(total, @"(\d+)\s*MiB");
+        return m is { Success: true } ? int.Parse(m.Groups[1].Value) > 256 : null;
+    }
+
+    private bool? ReadNvidiaResizableBar()
+    {
+        if (!File.Exists(NvidiaSmi)) return null;
+        runner.Allow(NvidiaSmi);
+        var r = runner.RunAsync(NvidiaSmi, ["-q", "-d", "MEMORY"], TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        return r.ExitCode == 0 ? ResizableBarFromNvidiaSmi(r.StdOut) : null;
+    }
+
     [System.Text.RegularExpressions.GeneratedRegex(@"-\d{4}$")]
     private static partial System.Text.RegularExpressions.Regex FilterBinding();
 
@@ -77,14 +98,22 @@ public sealed partial class HardwareService(ILogger<HardwareService> log)
         .Select(o => new CpuInfo(S(o, "Name"), S(o, "Manufacturer"), I(o, "NumberOfCores"), I(o, "NumberOfLogicalProcessors"), I(o, "MaxClockSpeed")))
         .FirstOrDefault();
 
-    private static List<GpuInfo> ReadGpus()
+    private List<GpuInfo> ReadGpus()
     {
         var vram = ReadVramByAdapterName();
-        return [.. Query("SELECT Name, AdapterCompatibility, DriverVersion, DriverDate, PNPDeviceID FROM Win32_VideoController")
+        var gpus = Query("SELECT Name, AdapterCompatibility, DriverVersion, DriverDate, PNPDeviceID FROM Win32_VideoController")
             // Software-enumerated adapters (ROOT\...) are emulator/remote-desktop virtual displays, not GPUs.
             .Where(o => !S(o, "PNPDeviceID").StartsWith(@"ROOT\", StringComparison.OrdinalIgnoreCase))
             .Select(o => new GpuInfo(S(o, "Name"), S(o, "AdapterCompatibility"), S(o, "DriverVersion"), D(o, "DriverDate"),
-                vram.TryGetValue(S(o, "Name"), out var v) ? v : null))];
+                vram.TryGetValue(S(o, "Name"), out var v) ? v : null))
+            .ToList();
+        // shortcut: nvidia-smi reports the first NVIDIA GPU; fine for single-GPU gaming PCs, upgrade to NVML for multi-GPU.
+        if (gpus.Any(g => g.Vendor.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase)))
+        {
+            var rebar = ReadNvidiaResizableBar();
+            gpus = [.. gpus.Select(g => g.Vendor.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ? g with { ResizableBar = rebar } : g)];
+        }
+        return gpus;
     }
 
     /// <summary>Win32_VideoController.AdapterRAM caps at 4 GB; the display class key has the real 64-bit size.</summary>

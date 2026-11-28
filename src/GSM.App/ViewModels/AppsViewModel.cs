@@ -51,8 +51,41 @@ public sealed partial class AppsViewModel(AppxService appx, TweakActions actions
 
     [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(RemoveSelectedCommand), nameof(RefreshCommand))] private bool _isBusy;
     [ObservableProperty] private string _status = "";
+    [ObservableProperty] private string _searchText = "";
+    [ObservableProperty] private bool _noMatches;
+
+    /// <summary>Every listed app; <see cref="Groups"/> shows the ones matching the search. Selections survive filtering.</summary>
+    private List<WindowsAppViewModel> _all = [];
 
     private bool NotBusy => !IsBusy;
+
+    partial void OnSearchTextChanged(string value) => BuildGroups();
+
+    /// <summary>Case- and accent-insensitive ("camera" finds "Câmera"), on the friendly name and the package name.</summary>
+    public static bool MatchesSearch(string query, params string[] fields)
+    {
+        query = query.Trim();
+        if (query.Length == 0) return true;
+        var cmp = System.Globalization.CultureInfo.CurrentCulture.CompareInfo;
+        const System.Globalization.CompareOptions opts = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+        return fields.Any(f => cmp.IndexOf(f, query, opts) >= 0);
+    }
+
+    private void BuildGroups()
+    {
+        var visible = _all.Where(i => MatchesSearch(SearchText, i.Title, i.Package.Name)).ToList();
+        Groups.Clear();
+        void Add(AppAdvice a, string title, string desc)
+        {
+            var items = visible.Where(i => i.Advice == a).OrderBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (items.Count > 0) Groups.Add(new(title, desc, items));
+        }
+        Add(AppAdvice.SafeToRemove, "Pode remover", "Apps pré-instalados, promocionais ou descontinuados. Nada no Windows ou em jogos depende deles.");
+        Add(AppAdvice.RemoveIfUnused, "Remova se não usar", "Ferramentas úteis para algumas pessoas. Remova só o que você não usa.");
+        Add(AppAdvice.KeepForGaming, "Mantenha se joga pela Xbox / Game Pass", "Jogos da Xbox/Game Pass, login Xbox em jogos e o Game Bar dependem destes.");
+        Add(AppAdvice.Unclassified, "Outros apps da Microsoft Store", "Instalados por você ou pelo fabricante do PC. Sem classificação.");
+        NoMatches = _all.Count > 0 && visible.Count == 0;
+    }
 
     [RelayCommand(CanExecute = nameof(NotBusy))]
     public async Task RefreshAsync()
@@ -61,19 +94,10 @@ public sealed partial class AppsViewModel(AppxService appx, TweakActions actions
         Status = "Lendo os apps instalados…";
         try
         {
-            var offered = (await Task.Run(appx.List)).Where(BuiltInAppCatalog.IsOffered).Select(p => new WindowsAppViewModel(p)).ToList();
-            Groups.Clear();
-            void Add(AppAdvice a, string title, string desc)
-            {
-                var items = offered.Where(i => i.Advice == a).OrderBy(i => i.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
-                if (items.Count > 0) Groups.Add(new(title, desc, items));
-            }
-            Add(AppAdvice.SafeToRemove, "Pode remover", "Apps pré-instalados, promocionais ou descontinuados. Nada no Windows ou em jogos depende deles.");
-            Add(AppAdvice.RemoveIfUnused, "Remova se não usar", "Ferramentas úteis para algumas pessoas. Remova só o que você não usa.");
-            Add(AppAdvice.KeepForGaming, "Mantenha se joga pela Xbox / Game Pass", "Jogos da Xbox/Game Pass, login Xbox em jogos e o Game Bar dependem destes.");
-            Add(AppAdvice.Unclassified, "Outros apps da Microsoft Store", "Instalados por você ou pelo fabricante do PC. Sem classificação.");
+            _all = (await Task.Run(appx.List)).Where(BuiltInAppCatalog.IsOffered).Select(p => new WindowsAppViewModel(p)).ToList();
+            BuildGroups();
             ReloadRemoved();
-            Status = $"{offered.Count} apps listados. Componentes do sistema, Microsoft Store, WinGet, codecs e painéis de driver não aparecem aqui.";
+            Status = $"{_all.Count} apps listados. Componentes do sistema, Microsoft Store, WinGet, codecs e painéis de driver não aparecem aqui.";
         }
         catch (Exception ex)
         {
@@ -92,7 +116,7 @@ public sealed partial class AppsViewModel(AppxService appx, TweakActions actions
     [RelayCommand(CanExecute = nameof(NotBusy))]
     private async Task RemoveSelectedAsync()
     {
-        var selected = Groups.SelectMany(g => g.Items).Where(i => i.IsSelected).ToList();
+        var selected = _all.Where(i => i.IsSelected).ToList(); // includes items hidden by the search; the confirmation lists them all
         if (selected.Count == 0) { Status = "Nenhum app selecionado."; return; }
 
         var gaming = selected.Where(i => i.Advice == AppAdvice.KeepForGaming).Select(i => $"• {i.Title}").ToList();
