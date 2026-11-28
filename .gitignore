@@ -1,0 +1,8 @@
+# Build output
+bin/
+obj/
+publish/
+TestResults/
+*.user
+.vs/
+.idea/

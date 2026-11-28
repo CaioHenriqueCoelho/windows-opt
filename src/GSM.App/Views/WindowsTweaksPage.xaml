@@ -1,0 +1,14 @@
+<Page x:Class="GSM.App.Views.WindowsTweaksPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:GSM.App.Controls"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Otimização Windows" FontTypography="TitleLarge" />
+        <ui:TextBlock Text="Cada ajuste mostra o estado atual, o recomendado e a evidência. Toda alteração é registrada no Histórico com o valor original."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" Margin="0,8,0,8" />
+        <controls:TweakListView />
+    </StackPanel>
+</Page>

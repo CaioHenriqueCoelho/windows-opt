@@ -1,0 +1,123 @@
+<Page x:Class="GSM.App.Views.MySetupPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:GSM.App.Controls"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <controls:InverseBoolToVisibility x:Key="InverseBoolToVis" />
+
+        <DataTemplate x:Key="PlanItem">
+            <ui:Card Margin="0,0,0,6" Padding="14,8">
+                <DockPanel>
+                    <ui:TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontWeight="SemiBold" MaxWidth="260" TextWrapping="Wrap"
+                                  VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanSelect}" VerticalAlignment="Top"
+                              AutomationProperties.Name="{Binding Name}">
+                        <StackPanel>
+                            <ui:TextBlock Text="{Binding Name}" FontTypography="BodyStrong" TextWrapping="Wrap" />
+                            <ui:TextBlock Text="{Binding Detail}" Appearance="Secondary" TextWrapping="Wrap" />
+                            <ui:TextBlock Text="{Binding Badges}" Appearance="Secondary" FontSize="12" />
+                            <ui:TextBlock Text="{Binding Risk}" Foreground="#FFFFC857" FontSize="12" TextWrapping="Wrap"
+                                          Visibility="{Binding HasRisk, Converter={StaticResource BoolToVis}}" />
+                            <ui:TextBlock Text="{Binding Blocked}" Appearance="Secondary" FontStyle="Italic" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </CheckBox>
+                </DockPanel>
+            </ui:Card>
+        </DataTemplate>
+    </Page.Resources>
+
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Meu Setup" FontTypography="TitleLarge" />
+        <ui:TextBlock Text="Perfis de otimização e o seu setup completo para reaplicar depois de cada formatação."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <!-- ───────── Lista de perfis ───────── -->
+        <StackPanel Visibility="{Binding IsReviewing, Converter={StaticResource InverseBoolToVis}}">
+            <ui:TextBlock Text="Perfis de otimização" FontTypography="Subtitle" Margin="0,24,0,8" />
+            <ItemsControl ItemsSource="{Binding BuiltIns}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:Card Margin="0,0,8,8" Padding="16,12" VerticalAlignment="Stretch">
+                            <DockPanel>
+                                <ui:Button DockPanel.Dock="Bottom" Content="Revisar" Appearance="Primary" Margin="0,12,0,0" HorizontalAlignment="Left"
+                                           AutomationProperties.Name="{Binding Name, StringFormat='Revisar perfil {0}'}"
+                                           Command="{Binding DataContext.ReviewCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                                <StackPanel>
+                                    <ui:TextBlock Text="{Binding Name}" FontTypography="Subtitle" />
+                                    <ui:TextBlock Text="{Binding Description}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ui:TextBlock Text="Meus perfis" FontTypography="Subtitle" Margin="0,24,0,8" />
+            <WrapPanel>
+                <ui:TextBox Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Nome do novo perfil" MinWidth="240"
+                            AutomationProperties.Name="Nome do novo perfil" Margin="0,0,8,8" />
+                <ui:Button Content="Criar a partir deste PC" Appearance="Primary" Icon="{ui:SymbolIcon Desktop24}" Command="{Binding CaptureCurrentCommand}" Margin="0,0,8,8" />
+                <ui:Button Content="Importar perfil" Icon="{ui:SymbolIcon ArrowImport24}" Command="{Binding ImportCommand}" Margin="0,0,8,8" />
+            </WrapPanel>
+            <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,0,0,8" />
+            <ItemsControl ItemsSource="{Binding CustomProfiles}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:Card Margin="0,0,0,6" Padding="16,10">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ui:Button Content="Revisar e aplicar" Appearance="Primary" Margin="0,0,6,0"
+                                               AutomationProperties.Name="{Binding Name, StringFormat='Revisar perfil {0}'}"
+                                               Command="{Binding DataContext.ReviewCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                                    <ui:Button Content="Duplicar" Margin="0,0,6,0"
+                                               Command="{Binding DataContext.DuplicateCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                                    <ui:Button Content="Exportar" Margin="0,0,6,0"
+                                               Command="{Binding DataContext.ExportCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                                    <ui:Button Content="Excluir"
+                                               Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <ui:TextBlock Text="{Binding Name}" FontTypography="BodyStrong" />
+                                    <ui:TextBlock Appearance="Secondary">
+                                        <Run Text="{Binding Apps.Count, Mode=OneWay}" /><Run Text=" programa(s) · " /><Run Text="{Binding Tweaks.Count, Mode=OneWay}" /><Run Text=" otimização(ões)" />
+                                    </ui:TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <!-- ───────── Revisão ───────── -->
+        <StackPanel Visibility="{Binding IsReviewing, Converter={StaticResource BoolToVis}}" Margin="0,16,0,0">
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Content="Voltar" Icon="{ui:SymbolIcon ArrowLeft24}" Command="{Binding CloseReviewCommand}" />
+                <ui:TextBlock Text="{Binding ReviewTitle}" FontTypography="Subtitle" VerticalAlignment="Center" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                <ui:TextBlock Text="{Binding ReviewStatus}" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <WrapPanel Margin="0,12,0,8">
+                <ui:Button Content="Aplicar selecionados" Appearance="Primary" Icon="{ui:SymbolIcon Checkmark24}" Command="{Binding ApplyPlanCommand}" Margin="0,0,16,8" />
+                <ui:TextBox Text="{Binding NewProfileName, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="Nome para salvar como perfil" MinWidth="240"
+                            AutomationProperties.Name="Nome para salvar como perfil" Margin="0,0,8,8" />
+                <ui:Button Content="Salvar seleção como perfil" Icon="{ui:SymbolIcon Save24}" Command="{Binding SaveSelectionCommand}" Margin="0,0,8,8" />
+            </WrapPanel>
+
+            <ui:TextBlock Text="Programas" FontTypography="BodyStrong" Margin="0,8,0,6" />
+            <ItemsControl ItemsSource="{Binding PlanApps}" ItemTemplate="{StaticResource PlanItem}" />
+            <ui:TextBlock Text="Otimizações" FontTypography="BodyStrong" Margin="0,8,0,6" />
+            <ItemsControl ItemsSource="{Binding PlanTweaks}" ItemTemplate="{StaticResource PlanItem}" />
+        </StackPanel>
+    </StackPanel>
+</Page>

@@ -1,0 +1,15 @@
+<Page x:Class="GSM.App.Views.AdvancedTweaksPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:GSM.App.Controls"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Otimização avançada" FontTypography="TitleLarge" />
+        <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Warning" Margin="0,12,0,0"
+                    Title="Ajustes profundos, um por vez"
+                    Message="Nada aqui é aplicado automaticamente. Cada ajuste pede confirmação explícita, é registrado no Histórico e pode ser restaurado. Itens sem evidência de ganho estão listados apenas como classificação." />
+        <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" Margin="0,8,0,8" />
+        <controls:TweakListView />
+    </StackPanel>
+</Page>

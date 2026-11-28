@@ -1,0 +1,94 @@
+<Page x:Class="GSM.App.Views.DashboardPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="SummaryCard" TargetType="ui:Card">
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+    </Page.Resources>
+    <StackPanel Margin="32">
+        <DockPanel>
+            <ui:Button DockPanel.Dock="Right" Content="Analisar novamente" Icon="{ui:SymbolIcon ArrowClockwise24}"
+                       Command="{Binding RefreshCommand}" VerticalAlignment="Center" />
+            <StackPanel>
+                <ui:TextBlock Text="Dashboard" FontTypography="TitleLarge" />
+                <ui:TextBlock Text="{Binding ComputerName}" Appearance="Secondary" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <UniformGrid Columns="4" Margin="0,24,-12,0">
+            <ui:Card Style="{StaticResource SummaryCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="DeveloperBoard24" FontSize="20" />
+                        <ui:TextBlock Text="Processador" FontTypography="BodyStrong" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ui:TextBlock Text="{Binding CpuText}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Style="{StaticResource SummaryCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Games24" FontSize="20" />
+                        <ui:TextBlock Text="Placa de vídeo" FontTypography="BodyStrong" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ui:TextBlock Text="{Binding GpuText}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Style="{StaticResource SummaryCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="BoardSplit24" FontSize="20" />
+                        <ui:TextBlock Text="Memória" FontTypography="BodyStrong" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ui:TextBlock Text="{Binding RamText}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:Card>
+            <ui:Card Style="{StaticResource SummaryCard}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Window24" FontSize="20" />
+                        <ui:TextBlock Text="Sistema" FontTypography="BodyStrong" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <ui:TextBlock Text="{Binding WindowsText}" Margin="0,10,0,0" TextWrapping="Wrap" />
+                    <ui:TextBlock Text="{Binding PrivilegeText}" Appearance="Secondary" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:Card>
+        </UniformGrid>
+
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,8">
+            <ui:TextBlock Text="Recomendações" FontTypography="Subtitle" />
+            <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="12,0,0,0"
+                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+        <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" Margin="0,0,0,8" />
+
+        <ui:InfoBar IsOpen="{Binding AllGood}" IsClosable="False" Severity="Success" Title="Tudo certo"
+                    Message="Monitor, memória, drivers de vídeo, discos e sistema sem pendências detectáveis." />
+
+        <ItemsControl ItemsSource="{Binding Recommendations}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,8" Padding="16,12">
+                        <DockPanel>
+                            <ui:SymbolIcon DockPanel.Dock="Left" Symbol="{Binding Icon}" FontSize="22" Foreground="{Binding Color}"
+                                           VerticalAlignment="Top" Margin="0,2,12,0" />
+                            <ui:Button DockPanel.Dock="Right" Content="{Binding Rec.ActionLabel}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                       Command="{Binding DataContext.OpenActionCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                       CommandParameter="{Binding Rec.ActionUri}"
+                                       Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel>
+                                <ui:TextBlock Text="{Binding Rec.Title}" FontTypography="BodyStrong" TextWrapping="Wrap" />
+                                <ui:TextBlock Text="{Binding Rec.Detail}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</Page>

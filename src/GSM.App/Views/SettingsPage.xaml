@@ -1,0 +1,33 @@
+<Page x:Class="GSM.App.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Configurações" FontTypography="TitleLarge" />
+
+        <ui:CardControl Margin="0,24,0,0" Icon="{ui:SymbolIcon ShieldKeyhole24}">
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <ui:TextBlock Text="Modo administrador" FontTypography="BodyStrong" />
+                    <ui:TextBlock Text="Reabre o app com elevação UAC. Necessário apenas para alterar configurações do sistema."
+                                  Appearance="Secondary" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ui:Button Content="Reabrir como administrador" Appearance="Primary"
+                       Command="{Binding RelaunchAsAdminCommand}" IsEnabled="{Binding CanRelaunch}" />
+        </ui:CardControl>
+
+        <ui:CardControl Margin="0,8,0,0" Icon="{ui:SymbolIcon Folder24}">
+            <ui:CardControl.Header>
+                <StackPanel>
+                    <ui:TextBlock Text="Logs" FontTypography="BodyStrong" />
+                    <ui:TextBlock Text="{Binding LogsDir}" Appearance="Secondary" TextWrapping="Wrap" />
+                </StackPanel>
+            </ui:CardControl.Header>
+            <ui:Button Content="Abrir pasta" Command="{Binding OpenLogsFolderCommand}" />
+        </ui:CardControl>
+
+        <ui:TextBlock Text="{Binding Status}" Margin="0,16,0,0" Appearance="Secondary" />
+    </StackPanel>
+</Page>

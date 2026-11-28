@@ -1,0 +1,139 @@
+<Page x:Class="GSM.App.Views.CleanupPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Limpeza e manutenção" FontTypography="TitleLarge" />
+        <ui:TextBlock Text="Nada é removido sem você ver a lista antes. Documentos, saves e pastas de jogos nunca são tocados."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <!-- Limpeza -->
+        <ui:TextBlock Text="Limpeza" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <StackPanel Orientation="Horizontal">
+            <ui:Button Content="Analisar" Icon="{ui:SymbolIcon Search24}" Command="{Binding ScanCommand}" />
+            <ui:Button Content="Limpar selecionados" Appearance="Primary" Icon="{ui:SymbolIcon Broom24}" Margin="8,0,0,0" Command="{Binding CleanCommand}" />
+            <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="12,0,0,0"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+        </StackPanel>
+        <ui:TextBlock Text="{Binding CleanStatus}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,8,0,8" />
+        <ItemsControl ItemsSource="{Binding Targets}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,6" Padding="16,10">
+                        <StackPanel>
+                            <DockPanel>
+                                <ui:TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Target.Name}">
+                                    <StackPanel>
+                                        <ui:TextBlock Text="{Binding Target.Name}" FontTypography="BodyStrong" />
+                                        <ui:TextBlock Text="{Binding Target.Description}" Appearance="Secondary" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </CheckBox>
+                            </DockPanel>
+                            <ui:TextBlock Text="{Binding Target.Warning}" Foreground="#FFFFC857" TextWrapping="Wrap" Margin="0,4,0,0"
+                                          Visibility="{Binding HasWarning, Converter={StaticResource BoolToVis}}" />
+                            <ui:TextBlock Text="{Binding AdminNote}" Appearance="Secondary" FontSize="12" Margin="0,2,0,0" />
+                            <Expander Header="Ver arquivos que serão removidos" Margin="0,4,0,0">
+                                <TextBox Text="{Binding Preview, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="11"
+                                         MaxHeight="220" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" />
+                            </Expander>
+                        </StackPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Inicialização -->
+        <ui:TextBlock Text="Programas que iniciam com o Windows" FontTypography="Subtitle" Margin="0,24,0,4" />
+        <ui:TextBlock Text="{Binding StartupStatus}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <ItemsControl ItemsSource="{Binding Startup}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,6" Padding="16,8">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="{Binding ToggleLabel}" MinWidth="100" VerticalAlignment="Center"
+                                       AutomationProperties.Name="{Binding Entry.Name, StringFormat='Alternar inicialização: {0}'}"
+                                       Command="{Binding DataContext.ToggleStartupCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                       CommandParameter="{Binding}" />
+                            <ui:TextBlock DockPanel.Dock="Right" Text="{Binding State}" Margin="0,0,16,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <StackPanel>
+                                <ui:TextBlock Text="{Binding Entry.Name}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="{Binding Entry.Location}" Appearance="Secondary" FontSize="12" />
+                                <ui:TextBlock Text="{Binding Entry.Command}" Appearance="Secondary" FontSize="12" TextTrimming="CharacterEllipsis"
+                                              ToolTip="{Binding Entry.Command}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Manutenção -->
+        <ui:TextBlock Text="Manutenção e integridade do Windows" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ItemsControl ItemsSource="{Binding MaintenanceTasks}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,6" Padding="16,8">
+                        <DockPanel>
+                            <ui:Button DockPanel.Dock="Right" Content="Executar" MinWidth="100" VerticalAlignment="Center"
+                                       AutomationProperties.Name="{Binding Name, StringFormat='Executar: {0}'}"
+                                       Command="{Binding DataContext.RunMaintenanceCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                       CommandParameter="{Binding}" />
+                            <StackPanel>
+                                <ui:TextBlock Text="{Binding Name}" FontTypography="BodyStrong" />
+                                <ui:TextBlock Text="{Binding Description}" Appearance="Secondary" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DockPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBox Text="{Binding MaintenanceOutput, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12" Height="180"
+                 VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" Margin="0,4,0,0" AutomationProperties.Name="Saída da manutenção" />
+        <ui:TextBlock Text="Requer modo administrador. Saúde SMART dos SSDs: veja a tela Hardware." Appearance="Secondary" FontSize="12" Margin="0,4,0,0" />
+
+        <!-- Espaço -->
+        <ui:TextBlock Text="Espaço em disco" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ItemsControl ItemsSource="{Binding Drives}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,6" Padding="16,10">
+                        <StackPanel>
+                            <WrapPanel>
+                                <ui:TextBlock Text="{Binding Name}" FontTypography="BodyStrong" Margin="0,0,8,0" />
+                                <ui:TextBlock Text="{Binding Label}" Appearance="Secondary" />
+                            </WrapPanel>
+                            <ProgressBar Value="{Binding Percent, Mode=OneWay}" Height="6" Margin="0,6,0,4" />
+                            <ui:TextBlock Text="{Binding Text}" Appearance="Secondary" />
+                        </StackPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <DockPanel Margin="0,16,0,8">
+            <ui:Button DockPanel.Dock="Right" Content="Abrir Aplicativos instalados" Command="{Binding OpenAppsSettingsCommand}" />
+            <StackPanel>
+                <ui:TextBlock Text="Maiores programas instalados" FontTypography="BodyStrong" />
+                <ui:TextBlock Text="Avalie o que você não usa. O app não desinstala nada; use as Configurações do Windows."
+                              Appearance="Secondary" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+        <ui:Card Padding="16,8">
+            <ItemsControl ItemsSource="{Binding LargestPrograms}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2">
+                            <ui:TextBlock DockPanel.Dock="Right" Text="{Binding Size}" FontWeight="SemiBold" />
+                            <ui:TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ui:Card>
+    </StackPanel>
+</Page>

@@ -1,0 +1,114 @@
+<Page x:Class="GSM.App.Views.NetworkPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Rede" FontTypography="TitleLarge" />
+        <ui:TextBlock Text="Diagnóstico medido. Nenhum &quot;tweak de rede&quot; sem evidência é aplicado: trocar DNS não muda o ping dos jogos."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <!-- Adaptadores -->
+        <ui:TextBlock Text="Adaptadores conectados" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ItemsControl ItemsSource="{Binding Adapters}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ui:Card Margin="0,0,0,8" Padding="16,12">
+                        <StackPanel>
+                            <ui:TextBlock Text="{Binding Title}" FontTypography="BodyStrong" />
+                            <TextBox Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
+                                     TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <ui:TextBlock Text="DNS:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ui:Button Content="Cloudflare (1.1.1.1)" Margin="0,0,6,0" CommandParameter="{Binding}"
+                                           Command="{Binding DataContext.DnsCloudflareCommand, RelativeSource={RelativeSource AncestorType=Page}}" />
+                                <ui:Button Content="Google (8.8.8.8)" Margin="0,0,6,0" CommandParameter="{Binding}"
+                                           Command="{Binding DataContext.DnsGoogleCommand, RelativeSource={RelativeSource AncestorType=Page}}" />
+                                <ui:Button Content="Automático (DHCP)" Margin="0,0,6,0" CommandParameter="{Binding}"
+                                           Command="{Binding DataContext.DnsAutoCommand, RelativeSource={RelativeSource AncestorType=Page}}" />
+                                <ui:Button Content="Restaurar DNS anterior" CommandParameter="{Binding}"
+                                           Visibility="{Binding CanRestoreDns, Converter={StaticResource BoolToVis}}"
+                                           Command="{Binding DataContext.RestoreDnsCommand, RelativeSource={RelativeSource AncestorType=Page}}" />
+                            </WrapPanel>
+                            <ui:TextBlock Text="{Binding Message}" Appearance="Secondary" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ui:Card>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Latência -->
+        <ui:TextBlock Text="Latência, perda de pacotes e MTU" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ui:Card Padding="16,12">
+            <StackPanel>
+                <WrapPanel>
+                    <ui:TextBox Text="{Binding PingHost, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" PlaceholderText="host ou IP"
+                                AutomationProperties.Name="Host para teste" Margin="0,0,8,6" />
+                    <ui:Button Content="Gateway" Command="{Binding UseHostCommand}" CommandParameter="gateway" Margin="0,0,6,6" />
+                    <ui:Button Content="Cloudflare" Command="{Binding UseHostCommand}" CommandParameter="1.1.1.1" Margin="0,0,6,6" />
+                    <ui:Button Content="Google" Command="{Binding UseHostCommand}" CommandParameter="8.8.8.8" Margin="0,0,16,6" />
+                    <ui:Button Content="Testar latência (50 pings)" Appearance="Primary" Command="{Binding PingCommand}" Margin="0,0,6,6" />
+                    <ui:Button Content="Descobrir MTU" Command="{Binding MtuCommand}" Margin="0,0,6,6" />
+                </WrapPanel>
+                <ui:TextBlock Text="{Binding PingResult}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                <ui:TextBlock Text="{Binding MtuResult}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <ui:TextBlock Text="Teste o gateway para medir sua rede local e um servidor externo para medir a internet." Appearance="Secondary" FontSize="12" Margin="0,6,0,0" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- TCP/IP -->
+        <DockPanel Margin="0,24,0,8">
+            <ui:Button DockPanel.Dock="Right" Content="Diagnosticar TCP/IP" Command="{Binding TcpCommand}" />
+            <ui:TextBlock Text="Configurações TCP/IP" FontTypography="Subtitle" VerticalAlignment="Center" />
+        </DockPanel>
+        <ui:TextBlock Text="{Binding TcpFindings}" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <TextBox Text="{Binding TcpOutput, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"
+                 AutomationProperties.Name="Saída TCP/IP" />
+
+        <!-- Conexões -->
+        <DockPanel Margin="0,24,0,8">
+            <ui:Button DockPanel.Dock="Right" Content="Listar" Command="{Binding ConnectionsCommand}" />
+            <StackPanel>
+                <ui:TextBlock Text="Processos usando a rede" FontTypography="Subtitle" />
+                <ui:TextBlock Text="Conexões TCP e portas UDP abertas por processo (o consumo de banda por processo não é medido)." Appearance="Secondary" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+        <ui:Card Padding="16,8">
+            <ItemsControl ItemsSource="{Binding Connections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2">
+                            <ui:TextBlock DockPanel.Dock="Right" Appearance="Secondary">
+                                <Run Text="TCP " /><Run Text="{Binding Tcp, Mode=OneWay}" /><Run Text="  ·  UDP " /><Run Text="{Binding Udp, Mode=OneWay}" />
+                            </ui:TextBlock>
+                            <ui:TextBlock>
+                                <Run Text="{Binding Process, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  (PID " /><Run Text="{Binding Pid, Mode=OneWay}" /><Run Text=")" />
+                            </ui:TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ui:Card>
+
+        <!-- Energia da placa -->
+        <ui:TextBlock Text="Economia de energia da placa de rede" FontTypography="Subtitle" Margin="0,24,0,4" />
+        <ui:TextBlock Text="{Binding NicPowerStatus}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <ui:Card Padding="16,8">
+            <ItemsControl ItemsSource="{Binding NicPower}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel Margin="0,2">
+                            <ui:TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold" />
+                            <ui:TextBlock>
+                                <Run Text="{Binding Setting, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Adapter, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </ui:TextBlock>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ui:Card>
+    </StackPanel>
+</Page>

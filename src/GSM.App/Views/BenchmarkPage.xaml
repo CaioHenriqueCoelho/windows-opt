@@ -1,0 +1,138 @@
+<Page x:Class="GSM.App.Views.BenchmarkPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Benchmark" FontTypography="TitleLarge" />
+        <ui:TextBlock Text="Meça antes e depois de uma otimização. O app nunca estima ganhos: só mostra o que foi medido e diz quando a diferença é inconclusiva."
+                      Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+        <!-- Ferramentas -->
+        <ui:Card Margin="0,20,0,0" Padding="16,12">
+            <StackPanel>
+                <DockPanel>
+                    <ui:Button DockPanel.Dock="Right" Content="Baixar PresentMon" Icon="{ui:SymbolIcon ArrowDownload24}" Command="{Binding DownloadPresentMonCommand}"
+                               Visibility="{Binding PresentMonMissing, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <ui:TextBlock Text="PresentMon (captura de quadros)" FontTypography="BodyStrong" />
+                        <ui:TextBlock Text="{Binding PresentMonStatus}" Appearance="Secondary" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+                <ui:TextBlock Text="HWiNFO64 (sensores)" FontTypography="BodyStrong" Margin="0,10,0,0" />
+                <ui:TextBlock Text="{Binding HwInfoStatus}" Appearance="Secondary" TextWrapping="Wrap" />
+                <DockPanel Margin="0,10,0,0">
+                    <ui:Button DockPanel.Dock="Right" Content="Página oficial do LatencyMon" Command="{Binding OpenLatencyMonCommand}" VerticalAlignment="Center" />
+                    <StackPanel>
+                        <ui:TextBlock Text="LatencyMon (latência DPC/ISR)" FontTypography="BodyStrong" />
+                        <ui:TextBlock Text="Não tem automação: execute-o à parte com o PC ocioso para diagnosticar drivers que causam stutter de áudio/vídeo."
+                                      Appearance="Secondary" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </StackPanel>
+        </ui:Card>
+
+        <!-- Captura -->
+        <ui:TextBlock Text="Nova captura" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ui:Card Padding="16,12">
+            <StackPanel>
+                <WrapPanel>
+                    <StackPanel Margin="0,0,12,8">
+                        <ui:TextBlock Text="Executável do jogo" Appearance="Secondary" FontSize="12" />
+                        <ComboBox IsEditable="True" ItemsSource="{Binding Processes}" Text="{Binding ProcessName, UpdateSourceTrigger=PropertyChanged}"
+                                  MinWidth="240" AutomationProperties.Name="Executável do jogo" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,8">
+                        <ui:TextBlock Text="Duração (s)" Appearance="Secondary" FontSize="12" />
+                        <ui:TextBox Text="{Binding DurationSeconds, UpdateSourceTrigger=PropertyChanged}" Width="90" AutomationProperties.Name="Duração em segundos" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,8">
+                        <ui:TextBlock Text="Nome da execução" Appearance="Secondary" FontSize="12" />
+                        <ui:TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" Width="200" PlaceholderText="ex.: CS2 mapa X" AutomationProperties.Name="Nome da execução" />
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,8">
+                        <ui:TextBlock Text="Grupo" Appearance="Secondary" FontSize="12" />
+                        <ui:TextBox Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}" Width="120" PlaceholderText="antes / depois" AutomationProperties.Name="Grupo" />
+                    </StackPanel>
+                </WrapPanel>
+                <WrapPanel>
+                    <ui:Button Content="Iniciar captura" Appearance="Primary" Icon="{ui:SymbolIcon Record24}" Command="{Binding CaptureCommand}" Margin="0,0,8,0" />
+                    <ui:Button Content="Importar CSV do PresentMon" Command="{Binding ImportPresentMonCsvCommand}" Margin="0,0,8,0" />
+                    <ui:Button Content="Importar captura do CapFrameX" Command="{Binding ImportCapFrameXCommand}" />
+                    <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="12,0,0,0"
+                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                </WrapPanel>
+                <ui:TextBlock Text="{Binding CaptureStatus}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                <ui:TextBlock Text="Para comparar, faça 3 ou mais capturas do mesmo trecho com grupo &quot;antes&quot;, aplique a otimização, e repita com grupo &quot;depois&quot;. Captura requer administrador."
+                              Appearance="Secondary" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- Gráfico -->
+        <ui:TextBlock Text="{Binding ChartTitle}" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ui:Card Padding="12">
+            <StackPanel>
+                <Viewbox Stretch="Fill" Height="180">
+                    <Canvas Width="1000" Height="180" Background="Transparent">
+                        <Polyline Points="{Binding ChartPoints}" Stroke="#FF60CDFF" StrokeThickness="1.5" />
+                    </Canvas>
+                </Viewbox>
+                <ui:TextBlock Text="{Binding ChartScale}" Appearance="Secondary" FontSize="12" Margin="0,4,0,0" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- Execuções -->
+        <ui:TextBlock Text="Execuções" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ListBox ItemsSource="{Binding Runs}" SelectedItem="{Binding SelectedRun}" Background="Transparent" BorderThickness="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="4,6">
+                        <ui:Button DockPanel.Dock="Right" Content="Excluir" VerticalAlignment="Top"
+                                   Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Page}}" CommandParameter="{Binding}" />
+                        <StackPanel>
+                            <ui:TextBlock Text="{Binding Title}" FontTypography="BodyStrong" TextWrapping="Wrap" />
+                            <ui:TextBlock Text="{Binding Summary}" Appearance="Secondary" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Comparação -->
+        <ui:TextBlock Text="Comparar antes × depois" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <WrapPanel>
+            <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding GroupA}" MinWidth="140" Margin="0,0,8,8" AutomationProperties.Name="Grupo A" />
+            <ui:TextBlock Text="×" VerticalAlignment="Center" Margin="0,0,8,8" />
+            <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding GroupB}" MinWidth="140" Margin="0,0,8,8" AutomationProperties.Name="Grupo B" />
+            <ui:Button Content="Comparar" Appearance="Primary" Command="{Binding CompareCommand}" Margin="0,0,8,8" />
+            <ui:Button Content="Exportar relatório" Icon="{ui:SymbolIcon ArrowExport24}" Command="{Binding ExportReportCommand}" Margin="0,0,8,8" />
+        </WrapPanel>
+        <ui:TextBlock Text="{Binding ComparisonNote}" Appearance="Secondary" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <ui:Card Padding="16,8">
+            <ItemsControl ItemsSource="{Binding Comparison}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="80" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBlock Text="{Binding Metric}" FontWeight="SemiBold" />
+                            <ui:TextBlock Grid.Column="1"><Run Text="{Binding MeanA, StringFormat={}{0:0.00}, Mode=OneWay}" /><Run Text=" ± " /><Run Text="{Binding SdA, StringFormat={}{0:0.00}, Mode=OneWay}" /></ui:TextBlock>
+                            <ui:TextBlock Grid.Column="2"><Run Text="{Binding MeanB, StringFormat={}{0:0.00}, Mode=OneWay}" /><Run Text=" ± " /><Run Text="{Binding SdB, StringFormat={}{0:0.00}, Mode=OneWay}" /></ui:TextBlock>
+                            <ui:TextBlock Grid.Column="3" Text="{Binding DeltaPercent, StringFormat={}{0:+0.0;-0.0}%}" />
+                            <ui:TextBlock Grid.Column="4" Text="{Binding Verdict}" TextWrapping="Wrap" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ui:Card>
+    </StackPanel>
+</Page>

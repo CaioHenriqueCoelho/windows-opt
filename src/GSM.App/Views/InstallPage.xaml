@@ -1,0 +1,98 @@
+<Page x:Class="GSM.App.Views.InstallPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <Grid Margin="32,32,32,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <ui:TextBlock Text="Instalações" FontTypography="TitleLarge" />
+            <ui:TextBlock Text="Pacotes do repositório oficial do WinGet. Apps sem pacote oficial abrem a página do fabricante."
+                          Appearance="Secondary" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <ui:InfoBar Grid.Row="1" Margin="0,16,0,0" IsClosable="False" Severity="Warning"
+                    IsOpen="{Binding WingetMissing}" Title="WinGet não encontrado"
+                    Message="Instale o &quot;Instalador de Aplicativo&quot; (App Installer) pela Microsoft Store e reabra o app.">
+            <ui:InfoBar.Content>
+                <ui:Button Content="Abrir Microsoft Store" Command="{Binding OpenStoreCommand}" Margin="0,8,0,0" />
+            </ui:InfoBar.Content>
+        </ui:InfoBar>
+
+        <StackPanel Grid.Row="2" Margin="0,16,0,8">
+            <StackPanel Orientation="Horizontal">
+                <ui:Button Content="Instalar selecionados" Appearance="Primary" Icon="{ui:SymbolIcon ArrowDownload24}"
+                           Command="{Binding InstallSelectedCommand}" />
+                <ui:Button Content="Atualizar selecionados" Icon="{ui:SymbolIcon ArrowSync24}" Margin="8,0,0,0"
+                           Command="{Binding UpdateSelectedCommand}" />
+                <ui:Button Content="Verificar instalados" Icon="{ui:SymbolIcon Search24}" Margin="8,0,0,0"
+                           Command="{Binding RefreshCommand}" />
+                <ui:Button Content="Cancelar fila" Icon="{ui:SymbolIcon Dismiss24}" Margin="8,0,0,0"
+                           Command="{Binding CancelCommand}" />
+            </StackPanel>
+            <ProgressBar Value="{Binding Progress}" Height="4" Margin="0,12,0,0"
+                         Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}" />
+            <ui:TextBlock Text="{Binding Summary}" Appearance="Secondary" Margin="0,8,0,0" />
+        </StackPanel>
+
+        <ItemsControl Grid.Row="3" ItemsSource="{Binding Categories}" Margin="0,0,0,32">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:Card Margin="0,0,0,12" Padding="16,12">
+                            <StackPanel>
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" Content="Selecionar todos"
+                                              IsChecked="{Binding AllSelected}"
+                                              Visibility="{Binding HasSelectable, Converter={StaticResource BoolToVis}}" />
+                                    <ui:TextBlock Text="{Binding Name}" FontTypography="Subtitle" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ItemsControl ItemsSource="{Binding Items}" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="40" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="320" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" MinWidth="0"
+                                                          IsEnabled="{Binding CanSelect}"
+                                                          AutomationProperties.Name="{Binding App.Name}" />
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <ui:TextBlock Text="{Binding App.Name}" />
+                                                    <ui:TextBlock Text="{Binding Subtitle}" Appearance="Secondary" FontSize="12" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" Margin="0,0,8,0"
+                                                                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                                                    <ui:SymbolIcon Symbol="ErrorCircle20" Foreground="#FFFF6B6B" Margin="0,0,6,0"
+                                                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                                                    <ui:SymbolIcon Symbol="CheckmarkCircle20" Foreground="#FF6CCB5F" Margin="0,0,6,0"
+                                                                   Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}" />
+                                                    <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" TextTrimming="CharacterEllipsis"
+                                                                  MaxWidth="230" VerticalAlignment="Center" ToolTip="{Binding Status}" />
+                                                    <ui:Button Content="Página oficial" Margin="8,0,0,0" Icon="{ui:SymbolIcon Open24}"
+                                                               Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                               CommandParameter="{Binding App.ManualUrl}"
+                                                               Visibility="{Binding IsManual, Converter={StaticResource BoolToVis}}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ui:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</Page>
