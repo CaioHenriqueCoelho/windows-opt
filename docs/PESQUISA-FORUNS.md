@@ -53,6 +53,42 @@ Data: 28/11/2026. Fontes: Reddit/fóruns via buscadores, Blur Busters, TechPower
 4. VMP (com detecção de WSL), hibernação, recomendação 24H2 para Ryzen, SMT informativo.
 5. Itens classificados: MSI mode e mitigações de CPU.
 
+## Fase 2 — pesquisa adicional (28/11/2026)
+
+Segunda rodada, focada no que a primeira não cobriu: recursos de energia/segundo plano, indexação, rede e o impacto real da VBS/HVCI com números mais precisos.
+
+### Recomendo implementar
+
+| # | Dica | Evidência | Classificação | Como entraria |
+|---|---|---|---|---|
+| 10 | **Excluir o SSD de jogos da indexação do Windows Search** | Recurso oficial do Windows (a mesma caixa "Permitir que os arquivos deste disco tenham seu conteúdo indexado..." nas Propriedades do disco); reduz carga de disco/CPU em segundo plano. Sem benchmark de FPS, mas faz sentido direto para um SSD que só guarda jogos — você não precisa pesquisar dentro deles pelo menu Iniciar. | Dependente de hardware | Confirmei neste PC que dá para ler e mudar isso por código (`Win32_Volume.IndexingEnabled`, a mesma propriedade que a tela do Windows usa). Entraria em Limpeza, por disco, reversível. |
+| 11 | **Desligar o compartilhamento de atualizações entre PCs (Delivery Optimization)** | Mecanismo oficial do Windows Update: por padrão, o Windows pode enviar os bytes de atualização já baixados para o PC de outras pessoas pela internet, consumindo upload mesmo fora de casa. Documentado pela própria Microsoft (`DODownloadMode`); reclamações de usuários sobre banda consumida são reais, não é tweak de fórum. | Comprovado (mecanismo), situacional (ganho em jogo online depende da sua rede) | Mesmo padrão de "Pausar Windows Update": chave de política oficial, não é bypass. Entraria na aba Segurança, ao lado do Windows Update. Neste PC a política não está configurada (padrão: ligado). |
+| 12 | **Mostrar Interrupt Moderation e Receive Side Scaling da placa de rede** | Doc da Microsoft: moderação de interrupção troca CPU por latência; RSS ajuda taxa de transferência, não latência. Sem recomendação de valor único — depende do adaptador. | Dependente de hardware | Só leitura, reaproveitando a lista de "opções avançadas do driver" que a tela Rede já mostra (hoje só economia de energia). Confirmado neste PC: a placa Realtek expõe os dois ("Moderação de Interrupção": Ativado, "Receber Side Scaling": Ativado). |
+| 13 | **Números mais precisos para o aviso da HVCI** | Tom's Hardware (2021, Intel 11ª geração e Ryzen 5000): impacto médio de 4–5%, picos de 7–8% em jogos específicos; cai bastante em CPUs com MBEC. PCWorld mediu bem menos (até 6% no pior caso). Um usuário relatou 15–18% em jogos específicos. | Já implementado (`advanced.hvci-off`) | Só atualizar o texto do aviso já existente com esses números, sem criar ajuste novo. |
+
+### Situacional / não recomendo como ajuste ativo
+
+| Dica | Por quê |
+|---|---|
+| **Power Throttling / Efficiency Mode (EcoQoS)** | É por processo, e o Modo de Jogo já evita que o jogo em primeiro plano seja afetado. Sem benchmark de FPS encontrado; o uso típico é para apps em segundo plano, não para o jogo. |
+| **Desativar o SysMain/Superfetch** | Fontes dizem que o Windows já lida bem com isso em SSD/NVMe e que não é necessário desativar; sem ganho de FPS mostrado, só evita picos de disco/CPU em casos raros. |
+| **NTFS: desativar timestamp de último acesso e nomes 8.3** | Reduz escrita no SSD, mas uma das próprias fontes que recomenda o ajuste diz que ele "não vai aumentar o FPS, transformar o tempo de boot, nem fazer um SSD NVMe rápido parecer fundamentalmente diferente". |
+| **Aumentar o TdrDelay (tempo antes do Windows reiniciar um driver de vídeo travado)** | É correção de sintoma para travamentos em cálculos longos de GPU (ex.: compilação de shaders), não ganho de desempenho. Útil só se você tiver esse problema específico. |
+| **"Agendamento do processador: Programas" em Configurações avançadas do sistema** | Confirma o que já está classificado: é a mesma chave do registro (`Win32PrioritySeparation`) que o item "Win32PrioritySeparation" já cobre como sem benefício consistente. Nenhuma novidade aqui. |
+
+## Fontes (Fase 2)
+
+- Power Throttling — [TweakTown](https://www.tweaktown.com/guides/11436/windows-11-is-secretly-throttling-your-apps-heres-how-to-catch-it/index.html), [Microsoft Q&A](https://learn.microsoft.com/en-us/answers/questions/2224687/how-do-i-permanently-disable-efficiency-mode-that)
+- SysMain/Superfetch — [Winbuzzer](https://winbuzzer.com/2024/01/02/windows-10-how-to-disable-enable-prefetch-and-superfetch-xcxwbt/), [Eleven Forum](https://www.elevenforum.com/t/does-disabling-sysmain-superfetch-make-any-sense-with-an-nvme-system-drive.6625), [PC Gamer](https://www.pcgamer.com/what-is-windows-service-host-superfetch-and-how-do-you-fix-it)
+- Indexação do Windows Search — [Microsoft: Troubleshoot Windows Search performance](https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/windows-search-performance-issues), [Microsoft: Indexing in Windows FAQ](https://support.microsoft.com/windows/indexing-in-windows-faq-da061c83-af6b-095c-0f7a-4dfecda4d15a)
+- Delivery Optimization — [Microsoft Support](https://support.microsoft.com/help/4040227), [Tom's Guide](https://tomsguide.com/computing/windows-is-using-your-internet-to-update-other-peoples-pcs-disable-this-hidden-setting-to-speed-up-your-connection), [Microsoft Learn: Delivery Optimization reference](https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference)
+- TdrDelay — [Adobe](https://experienceleague.adobe.com/en/docs/substance-3d-painter/using/technical-support/technical-issues/gpu-issues/gpu-drivers-crash-with-long-computations-tdr-crash), [Dell](https://www.dell.com/support/kbdoc/en-us/000156216/troubleshooting-the-timeout-detection-and-recovery-feature-within-windows)
+- NTFS (timestamp/8.3) — [Microsoft: fsutil behavior](https://learn.microsoft.com/windows-server/administration/windows-commands/fsutil-behavior), [FinalBoss](https://finalboss.io/windows-11-ntfs-8-3-disable-tweak-safe-test-plan-and-risks)
+- Agendamento do processador — [Acer](https://blog.acer.com/en/discussion/4272/how-to-prevent-cpu-stutter-while-gaming), [HP](https://www.hp.com/sg-en/tech-takes/gaming/how-to/how-to-optimize-gaming-pc-disable-background-services.html)
+- Rede (RSS/Interrupt Moderation) — [Microsoft: Performance tuning network adapters](https://learn.microsoft.com/previous-versions/dn567662(v=vs.85)), [pesquisa comunitária djdallmann](https://djdallmann.github.io/GamingPCSetup/CONTENT/RESEARCH/NETWORK)
+- VBS/HVCI (números) — [Tom's Hardware: Benchmarked](https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security), [PCWorld](https://www.pcworld.com/article/541137/tested-does-the-windows-11-nuke-gaming-performance.html)
+- Game Mode — [PC Gamer: Game Mode tested](https://www.pcgamer.com/windows-10-game-mode-tested), [PCWorld](https://www.pcworld.com/article/406291/tested-windows-10s-game-mode-makes-unplayable-games-playable-sometimes.html)
+
 ## Fontes
 
 - Blur Busters — [G-SYNC 101: Optimal Settings](https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/), [Ceiling vs. FPS Limit](https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/5/), [fórum: DWM e input lag](https://forums.blurbusters.com/viewtopic.php?p=53876), [HPET on vs off](https://forums.blurbusters.com/viewtopic.php?p=93174)

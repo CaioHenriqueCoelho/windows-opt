@@ -163,6 +163,20 @@ public static class TweakCatalog
         // ───────────── Sistema ─────────────
         new()
         {
+            Id = "system.background-apps-off",
+            Meta = new("Aplicativos em segundo plano desligados",
+                "Desliga a permissão dos apps da Microsoft Store continuarem rodando em segundo plano (GlobalUserDisabled).",
+                "Impedir que apps da Store atualizem conteúdo ou mandem notificações quando você não está usando eles.",
+                "Menos CPU/RAM ocupada por apps da Store parados. NÃO afeta Steam, Epic, launchers ou jogos Win32 — só apps da Microsoft Store.",
+                "Apps da Store (e-mail, clima, etc.) param de atualizar conteúdo e notificações enquanto fechados.",
+                "Windows 10 e 11. Pode exigir reiniciar para parar apps que já estavam rodando.", true,
+                "Comunidade (Winaero, TenForums): mesmo interruptor de Configurações > Privacidade > Aplicativos em segundo plano.",
+                Evidence.SemBeneficioConsistente, TweakCategory.Sistema),
+            AppliedLabel = "Desligados", NotAppliedLabel = "Ligados (padrão)",
+            Values = () => [(new DefaultWhenAbsent(Hkcu(@"Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled"), "0"), "1")],
+        },
+        new()
+        {
             Id = "system.usb-selective-suspend-off",
             Meta = new("Suspensão seletiva de USB desligada",
                 "No plano ativo, impede o Windows de suspender portas USB ociosas (na tomada).",
@@ -291,6 +305,9 @@ public static class TweakCatalog
         },
 
         // ───────────── Avançado (somente classificação — não aplicáveis de propósito) ─────────────
+        Info("info.visual-effects", "Opções de Desempenho — \"Ajustar para obter um melhor desempenho\"",
+            "Testado neste projeto: nem a chamada agregada (SPI_SETUIEFFECTS) nem a de \"Mostrar conteúdo da janela ao arrastar\" (SPI_SETDRAGFULLWINDOWS) mudam o comportamento real no Windows 10/11 atual, mesmo confirmando sucesso na chamada. São sinalizadores de antes da composição de janelas (DWM), que o Windows moderno ignora. O resto do diálogo depende de um valor de registro binário (UserPreferencesMask) não documentado oficialmente, arriscado demais para automatizar sem certeza do efeito.",
+            "Teste próprio neste projeto (SystemParametersInfo) + ausência de documentação oficial para o UserPreferencesMask.", Evidence.SemBeneficioConsistente),
         Info("info.core-parking", "Desativar CPU/Core Parking",
             "O Windows já desestaciona núcleos sob carga. Em Ryzen X3D com dois CCDs, desativar quebra a escolha do CCD com V-Cache e pode PIORAR o desempenho.",
             "AMD — driver \"3D V-Cache Performance Optimizer\"; Microsoft Learn — \"Processor power management options\".", Evidence.Desaconselhado),
