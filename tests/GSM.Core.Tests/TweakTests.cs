@@ -24,6 +24,7 @@ public class RegistrySettingTests
     [InlineData(RegKind.DWord, "4294967295")] // max DWORD survives the signed int round trip
     [InlineData(RegKind.String, "hello")]
     [InlineData(RegKind.MultiString, "a\nb")]
+    [InlineData(RegKind.Binary, "9012038010000000")] // the "best performance" UserPreferencesMask value
     public void Round_trips_values_and_absence(RegKind kind, string value)
     {
         using var k = new TestKey();

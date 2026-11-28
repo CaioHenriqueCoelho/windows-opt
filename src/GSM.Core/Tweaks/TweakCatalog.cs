@@ -159,6 +159,20 @@ public static class TweakCatalog
             AppliedLabel = "100%", NotAppliedLabel = "Padrão do plano",
             Values = () => [(PowerSetting.InActivePlan(SubProcessor, ProcMinState), "100")],
         },
+        new()
+        {
+            Id = "desempenho.visual-effects-best-performance",
+            Meta = new("Efeitos visuais: melhor desempenho (visual mais simples)",
+                "Escreve em UserPreferencesMask o mesmo valor que \"Ajustar para obter um melhor desempenho\" em Opções de Desempenho grava: desliga sombras, animações, miniaturas e o Peek de uma vez. O Windows fica com aparência de \"clássico\".",
+                "Reduzir o trabalho do Explorer/DWM ao desenhar janelas, menus e a barra de tarefas.",
+                "Desktop mais simples e um pouco mais leve em PCs fracos. NÃO aumenta o FPS dentro do jogo: a tela cheia exclusiva e o modo flip do Windows 10/11 já ignoram esses efeitos.",
+                "Visual bem mais simples: sem sombras, sem animações, sem miniaturas na barra de tarefas, sem Peek.",
+                "Windows 10 e 11. Alguns efeitos só mudam depois de sair da conta e entrar de novo (ou reiniciar o Explorer); confirmei que pelo menos um (mostrar conteúdo ao arrastar) já muda na hora, sem reiniciar nada.", true,
+                "Microsoft Learn — UserPreferencesMask (REG_BINARY, formato documentado); valor \"melhor desempenho\" usado pelo WinUtil (Chris Titus Tech); testado neste projeto.",
+                Evidence.SemBeneficioConsistente, TweakCategory.Desempenho),
+            AppliedLabel = "Melhor desempenho", NotAppliedLabel = "Padrão (melhor aparência)",
+            Values = () => [(Hkcu(@"Control Panel\Desktop", "UserPreferencesMask", RegKind.Binary), "9012038010000000")],
+        },
 
         // ───────────── Sistema ─────────────
         new()
@@ -305,9 +319,6 @@ public static class TweakCatalog
         },
 
         // ───────────── Avançado (somente classificação — não aplicáveis de propósito) ─────────────
-        Info("info.visual-effects", "Opções de Desempenho — \"Ajustar para obter um melhor desempenho\"",
-            "Testado neste projeto: nem a chamada agregada (SPI_SETUIEFFECTS) nem a de \"Mostrar conteúdo da janela ao arrastar\" (SPI_SETDRAGFULLWINDOWS) mudam o comportamento real no Windows 10/11 atual, mesmo confirmando sucesso na chamada. São sinalizadores de antes da composição de janelas (DWM), que o Windows moderno ignora. O resto do diálogo depende de um valor de registro binário (UserPreferencesMask) não documentado oficialmente, arriscado demais para automatizar sem certeza do efeito.",
-            "Teste próprio neste projeto (SystemParametersInfo) + ausência de documentação oficial para o UserPreferencesMask.", Evidence.SemBeneficioConsistente),
         Info("info.core-parking", "Desativar CPU/Core Parking",
             "O Windows já desestaciona núcleos sob carga. Em Ryzen X3D com dois CCDs, desativar quebra a escolha do CCD com V-Cache e pode PIORAR o desempenho.",
             "AMD — driver \"3D V-Cache Performance Optimizer\"; Microsoft Learn — \"Processor power management options\".", Evidence.Desaconselhado),

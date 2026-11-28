@@ -89,6 +89,34 @@ Segunda rodada, focada no que a primeira não cobriu: recursos de energia/segund
 - VBS/HVCI (números) — [Tom's Hardware: Benchmarked](https://www.tomshardware.com/news/windows-11-gaming-benchmarks-performance-vbs-hvci-security), [PCWorld](https://www.pcworld.com/article/541137/tested-does-the-windows-11-nuke-gaming-performance.html)
 - Game Mode — [PC Gamer: Game Mode tested](https://www.pcgamer.com/windows-10-game-mode-tested), [PCWorld](https://www.pcworld.com/article/406291/tested-windows-10s-game-mode-makes-unplayable-games-playable-sometimes.html)
 
+## Fase 3 — a pedido do usuário: "não ligo se o Windows ficar feio" (28/11/2026)
+
+A Fase 2 tinha concluído que "Opções de Desempenho > Ajustar para obter um melhor desempenho" não funciona mais no Windows atual, testando apenas as chamadas SystemParametersInfo (SPI_SETUIEFFECTS e SPI_SETDRAGFULLWINDOWS). **Essa conclusão estava incompleta.** Reaberta a pedido do usuário, encontrei e testei o mecanismo real.
+
+### Corrigido e implementado
+
+| Item | O que mudou |
+|---|---|
+| **Efeitos visuais: melhor desempenho** | A própria caixa de diálogo não grava pelas chamadas SPI individuais — ela grava direto em `UserPreferencesMask` (`HKCU\Control Panel\Desktop`), um valor binário com formato documentado pela Microsoft (TechNet), embora o significado de cada bit não seja publicado oficialmente. Usei o valor exato que a ferramenta WinUtil (Chris Titus Tech) grava para "Best Performance" (`90 12 03 80 10 00 00 00`), já replicado por várias fontes da comunidade. **Testei neste PC:** escrever esse valor já muda IMEDIATAMENTE a leitura de "mostrar conteúdo ao arrastar" (confirmado via API, sem precisar reiniciar nada); os demais efeitos (sombras, animações, Peek) devem mudar depois de sair da conta e entrar de novo ou reiniciar o Explorer — não forcei isso porque reiniciar o Explorer fecha janelas abertas na hora, e preferi não fazer isso sem avisar. Continua **não aumentando o FPS do jogo** (tela cheia exclusiva ignora o DWM), só deixa o desktop mais simples/leve. |
+
+### Investigado e não recomendo (sem mecanismo confiável ou sem evidência)
+
+| Dica | Por quê não entrou |
+|---|---|
+| **Aumentar o tamanho do cache de shaders da GPU (painel da NVIDIA)** | Real e com casos confirmados (Borderlands 4, Dragon's Dogma 2) — mas reduz *stutter* específico de alguns jogos, não é ganho geral de FPS, e é uma configuração do **driver da NVIDIA**, não do Windows. Não achei um valor de registro confiável para automatizar; o usuário ajusta isso no Painel de Controle NVIDIA, por jogo, se tiver esse sintoma. |
+| **"Preferir desempenho máximo" no painel da NVIDIA, automatizado** | Pesquisei de novo: nenhuma fonte (nem os próprios fóruns de desenvolvedores da NVIDIA) confirma um jeito confiável de automatizar isso no Windows — só existe automação documentada para Linux. |
+| **Arquivo de paginação no segundo SSD (o de jogos)** | Consenso forte da comunidade (Tom's Hardware, Microsoft Q&A, ElevenForum): não melhora o desempenho em jogos. O Windows já escolhe o disco certo sozinho — é exatamente o que "system.pagefile-auto" já faz. |
+| **Desligar o "write-cache buffer flushing" do disco (Gerenciador de Dispositivos)** | Existe, mas é pensado para SSDs empresariais com capacitor de backup; em um SSD comum arrisca perda de dados numa queda de energia/travamento. Não achei nenhuma evidência de ganho em jogos que justifique esse risco. |
+| **Large Address Aware (patch de jogos de 32 bits)** | É patch por executável de jogo, não ajuste do Windows — e cada jogo tem seu próprio risco de incompatibilidade. Fora do escopo de uma ferramenta que mexe no sistema, não nos arquivos dos jogos. |
+
+## Fontes (Fase 3)
+
+- UserPreferencesMask — [TechNet: formato REG_BINARY](https://technet.microsoft.com/library/cc957204), [WinUtil (Chris Titus Tech): valor "Best Performance"](https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/display/)
+- Shader cache — [TechSpot: Fix shader compilation stutter](https://www.techspot.com/review/3189-fix-shader-compilation-stutter/), [PC Gamer: Borderlands 4](https://pcgamer.com/hardware/i-fixed-borderlands-4s-stuttering-issue-by-upping-my-shader-cache-size-to-100-gb-which-feels-like-something-i-shouldnt-have-to-do-in-a-well-optimised-game)
+- NVIDIA power mode — [fóruns de desenvolvedores NVIDIA](https://forums.developer.nvidia.com/t/how-to-set-power-management-mode-automatically/59396)
+- Page file em outro SSD — [Microsoft Learn](https://learn.microsoft.com/en-us/answers/a/6815652), [Tom's Hardware](https://forums.tomshardware.com/threads/installing-a-sata-ssd-for-games-storage-is-it-a-bad-idea-to-set-a-split-page-file-on-your-two-ssds-is-there-any-specific-route-to-take-to-format.3761925)
+- Large Address Aware — [UESP Wiki](https://en.uesp.net/wiki/Oblivion_Mod:Large_Address_Aware_Patch)
+
 ## Fontes
 
 - Blur Busters — [G-SYNC 101: Optimal Settings](https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/), [Ceiling vs. FPS Limit](https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/5/), [fórum: DWM e input lag](https://forums.blurbusters.com/viewtopic.php?p=53876), [HPET on vs off](https://forums.blurbusters.com/viewtopic.php?p=93174)
