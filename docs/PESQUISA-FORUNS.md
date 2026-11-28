@@ -117,6 +117,40 @@ A Fase 2 tinha concluído que "Opções de Desempenho > Ajustar para obter um me
 - Page file em outro SSD — [Microsoft Learn](https://learn.microsoft.com/en-us/answers/a/6815652), [Tom's Hardware](https://forums.tomshardware.com/threads/installing-a-sata-ssd-for-games-storage-is-it-a-bad-idea-to-set-a-split-page-file-on-your-two-ssds-is-there-any-specific-route-to-take-to-format.3761925)
 - Large Address Aware — [UESP Wiki](https://en.uesp.net/wiki/Oblivion_Mod:Large_Address_Aware_Patch)
 
+## Fase 4 — "serviços que, se desligar, melhoram" (28/11/2026)
+
+O usuário lembrava de vídeos recomendando desativar serviços do Windows para ganhar FPS. Pesquisei de novo, com foco em achar evidência real, e também **medi diretamente neste PC**.
+
+### Conclusão: não encontrei nenhum que valha a pena, e a pesquisa confirma isso
+
+| Achado | Fonte / medição |
+|---|---|
+| **A alegação "desligar 20 serviços aumenta o FPS" é falsa em sistemas modernos** | Um guia cita isso quase palavra por palavra, referenciando um documento (removido) da própria Microsoft sobre o assunto. Bate com o que este projeto já concluiu desde o planejamento original (`info.services`, classificado como Desaconselhado). |
+| **O único ganho medido em toda a pesquisa continua sendo a VBS/HVCI** | Já implementado (`advanced.hvci-off`), com aviso de segurança e confirmação explícita. Nenhuma pesquisa nova mudou isso. |
+| **SysMain (o alvo mais citado) usa CPU desprezível** | Um usuário de fórum mediu menos de 0,2%. **Medi no seu PC agora:** 0% de CPU no processo que hospeda o SysMain numa amostra de 3 segundos parado. Não há o que ganhar desligando. |
+| **"Gaming Services" é documentado pela Microsoft como dependência de alguns jogos** | Guias avisam para nunca desligar por rotina. No seu PC (Windows 10) esse serviço nem existe — é mais um componente do Windows 11/Xbox app. |
+| **Risco real, não hipotético: serviços ligados a login/Xbox Live podem impedir conectar a servidores online** | A maioria dos jogos online exige esses serviços rodando para autenticar. O risco de banimento por anti-cheat especificamente não tem evidência nas fontes (BattlEye diz que o pior é ser desconectado, não banido) — mas quebrar o login/conexão é um risco real e comum. |
+| **DiagTrack (telemetria)** | É uma questão de privacidade, não de desempenho — nenhuma fonte mede impacto em FPS. |
+
+### Por que não vou implementar
+
+Desativar serviços em massa está explicitamente fora do escopo deste projeto desde o planejamento original: "Não implementar scripts genéricos que desativam dezenas de serviços" e "desativação indiscriminada de serviços" está na lista do que o app nunca faz. A pesquisa desta fase não encontrou nenhuma exceção que justifique abrir uma brecha nessa regra — os vídeos que você viu provavelmente repetem uma recomendação de 2015-2018 (Windows 7/8) que não se sustenta mais.
+
+**O que já existe no app e cobre o que realmente tem evidência:**
+- VBS/HVCI desligada (Otimização avançada, com aviso).
+- Limite de CPU das varreduras do Defender e apps da Store em segundo plano (que é uma forma segura e reversível de "desligar" atividade em segundo plano, sem mexer em serviço nenhum).
+- Programas de inicialização (Limpeza) — a forma correta de reduzir o que roda com o Windows, sem o risco de quebrar um serviço do sistema.
+
+## Fontes (Fase 4)
+
+- [itechguides: 30 Windows 11 services to disable](https://www.itechguides.com/30-windows-11-services-to-disable-for-gaming/) (exemplo do tipo de lista genérica que este projeto evita)
+- [Byteryft: Windows 11 services to disable for gaming](https://byteryft.blogspot.com/2026/04/windows-11-services-to-disable-for.html)
+- [HP: Optimize gaming PC — disable background services](https://www.hp.com/us-en/shop/tech-takes/how-to-optimize-gaming-pc-disable-background-services)
+- [BattlEye FAQ](https://www.battleye.com/support/faq/) (posição oficial sobre desconexão vs. banimento)
+- [Digital Trends: VBS/Memory Integrity benchmark](https://digitaltrends.com/?p=3197903)
+- [WinUtil (Chris Titus Tech) — Essential Tweaks](https://winutil.christitus.com/dev/tweaks/essential-tweaks/) (usa "Manual", não "Desativado")
+- Medição própria neste PC: SysMain em 0% de CPU numa amostra de 3 s.
+
 ## Fontes
 
 - Blur Busters — [G-SYNC 101: Optimal Settings](https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/), [Ceiling vs. FPS Limit](https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/5/), [fórum: DWM e input lag](https://forums.blurbusters.com/viewtopic.php?p=53876), [HPET on vs off](https://forums.blurbusters.com/viewtopic.php?p=93174)
