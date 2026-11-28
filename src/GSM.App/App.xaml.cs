@@ -57,6 +57,8 @@ public partial class App : Application
                 s.AddSingleton<TweakActions>();
                 s.AddSingleton<WindowsTweaksViewModel>();
                 s.AddSingleton<AdvancedTweaksViewModel>();
+                s.AddSingleton<GSM.Core.Security.DefenderService>();
+                s.AddSingleton<SecurityViewModel>();
                 s.AddSingleton<HistoryViewModel>();
                 s.AddSingleton<CleanupService>();
                 s.AddSingleton<MaintenanceService>();

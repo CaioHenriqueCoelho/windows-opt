@@ -1,5 +1,6 @@
 using GSM.Core.Execution;
 using GSM.Core.Hardware;
+using GSM.Core.Security;
 using Microsoft.Win32;
 
 namespace GSM.Core.Tweaks;
@@ -270,6 +271,23 @@ public static class TweakCatalog
             DangerWarning = "Isto altera a configuração de inicialização (BCD). Um backup completo do BCD será exportado antes.",
             Values = () => [(new BcdSetting("disabledynamictick", runner), null)],
             Check = _ => Elevation.IsElevated ? Compatibility.Ok : Compatibility.No("Abra o app como administrador para verificar a configuração de inicialização."),
+        },
+
+        // ───────────── Segurança (nunca desliga proteção; só desempenho e agendamento) ─────────────
+        new()
+        {
+            Id = "security.defender-scan-cpu-limit",
+            Meta = new("Limite de CPU nas varreduras do Windows Defender",
+                "Reduz o percentual máximo de CPU que o Defender usa durante as varreduras agendadas (Set-MpPreference -ScanAvgCPULoadFactor), do padrão de 50% para 20%.",
+                "Deixar mais CPU livre para o jogo se uma varredura cair no meio de uma sessão.",
+                "Varreduras demoram mais para terminar. A proteção em tempo real não usa esse limite e não é afetada.",
+                "Nenhum efeito na proteção: é só um limite de desempenho, reversível a qualquer momento.",
+                "Windows 10 e 11 com Windows Defender ativo. Requer administrador. Funciona mesmo com a Proteção contra Adulteração ligada — testado neste projeto.", false,
+                "Microsoft Learn — Set-MpPreference (ScanAvgCPULoadFactor).",
+                Evidence.Comprovado, TweakCategory.Seguranca),
+            RequiresAdmin = true,
+            AppliedLabel = "20%", NotAppliedLabel = "Padrão (50%)",
+            Values = () => [(new DefenderScanCpuLimitSetting(runner), "20")],
         },
 
         // ───────────── Avançado (somente classificação — não aplicáveis de propósito) ─────────────

@@ -3,7 +3,7 @@ using GSM.Core.Hardware;
 namespace GSM.Core.Tweaks;
 
 public enum Evidence { Comprovado, DependenteDeHardware, DependenteDeJogo, SemBeneficioConsistente, Desaconselhado }
-public enum TweakCategory { Desempenho, Gaming, Sistema, Avancado, Aplicativos }
+public enum TweakCategory { Desempenho, Gaming, Sistema, Avancado, Aplicativos, Seguranca }
 
 public sealed record TweakMetadata(
     string Name, string Description, string Goal, string Benefit, string SideEffects,

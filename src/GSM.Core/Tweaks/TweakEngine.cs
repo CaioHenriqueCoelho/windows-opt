@@ -57,7 +57,8 @@ public sealed class TweakEngine
     }
 
     public static bool NeedsAdminToRestore(string target) =>
-        target.StartsWith("reg:HKLM") || target.StartsWith("bcd:") || target.StartsWith("dns:");
+        target.StartsWith("reg:HKLM") || target.StartsWith("bcd:") || target.StartsWith("dns:") ||
+        target.StartsWith("defender:") || target.StartsWith("winupdate:");
 
     public ChangeRecord? LatestActive(string tweakId) =>
         Journal.Records.LastOrDefault(r => r.TweakId == tweakId && r.IsActive);

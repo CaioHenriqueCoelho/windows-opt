@@ -10,7 +10,7 @@ public partial class MainWindow : FluentWindow
     public static readonly Type[] PageTypes =
     [
         typeof(DashboardPage), typeof(HardwarePage), typeof(InstallPage), typeof(AppsPage), typeof(WindowsTweaksPage),
-        typeof(AdvancedTweaksPage), typeof(NetworkPage), typeof(CleanupPage), typeof(BenchmarkPage),
+        typeof(AdvancedTweaksPage), typeof(SecurityPage), typeof(NetworkPage), typeof(CleanupPage), typeof(BenchmarkPage),
         typeof(MySetupPage), typeof(HistoryPage), typeof(SettingsPage),
     ];
 

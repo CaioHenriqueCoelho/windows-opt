@@ -116,6 +116,7 @@ public abstract partial class TweaksViewModel : ObservableObject
         TweakCategory.Desempenho => "Desempenho",
         TweakCategory.Gaming => "Gaming",
         TweakCategory.Sistema => "Sistema",
+        TweakCategory.Seguranca => "Segurança",
         _ => "Ajustes avançados",
     };
 

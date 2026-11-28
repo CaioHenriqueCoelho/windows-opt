@@ -1,0 +1,60 @@
+<Page x:Class="GSM.App.Views.SecurityPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:controls="clr-namespace:GSM.App.Controls"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Page.Resources>
+    <StackPanel Margin="32">
+        <ui:TextBlock Text="Segurança" FontTypography="TitleLarge" />
+        <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Informational" Margin="0,12,0,0"
+                    Title="Esta tela nunca desliga a proteção"
+                    Message="Windows Defender, Firewall, Windows Update e a Proteção contra Adulteração continuam ativos. O que está aqui é desempenho e agendamento ao redor deles: limite de CPU nas varreduras, pausar atualizações por um tempo, e um atalho para você mesmo ajustar algo na Segurança do Windows." />
+
+        <!-- Status e monitor -->
+        <ui:TextBlock Text="Windows Defender" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ui:Card Padding="16,12">
+            <StackPanel>
+                <ui:TextBlock Text="{Binding DefenderStatusText}" TextWrapping="Wrap" />
+                <DockPanel Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Right" Content="Medir uso de CPU agora" Icon="{ui:SymbolIcon Pulse24}"
+                               Command="{Binding MeasureDefenderCpuCommand}" />
+                    <ui:TextBlock Text="{Binding DefenderCpuText}" Appearance="Secondary" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                 Visibility="{Binding IsMeasuringCpu, Converter={StaticResource BoolToVis}}" />
+                <DockPanel Margin="0,12,0,0">
+                    <ui:Button DockPanel.Dock="Right" Content="Abrir Segurança do Windows" Icon="{ui:SymbolIcon Open24}"
+                               Command="{Binding OpenWindowsSecurityCommand}" />
+                    <ui:TextBlock Text="Para desativar algo você mesmo (ex.: proteção em tempo real), use a tela oficial do Windows." Appearance="Secondary" TextWrapping="Wrap" />
+                </DockPanel>
+            </StackPanel>
+        </ui:Card>
+
+        <!-- Pausar Windows Update -->
+        <ui:TextBlock Text="Windows Update" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ui:Card Padding="16,12">
+            <StackPanel>
+                <ui:TextBlock Text="{Binding PauseStatusText}" TextWrapping="Wrap" />
+                <ui:TextBlock Text="Usa o mesmo mecanismo oficial do botão &quot;Pausar atualizações&quot; do Windows: nada é baixado nem instalado até o prazo acabar ou você retomar." Appearance="Secondary" TextWrapping="Wrap" Margin="0,4,0,0" />
+                <WrapPanel Margin="0,12,0,0">
+                    <ui:Button Content="1 semana" Margin="0,0,8,8" Command="{Binding PauseCommand}" CommandParameter="7" />
+                    <ui:Button Content="2 semanas" Margin="0,0,8,8" Command="{Binding PauseCommand}" CommandParameter="14" />
+                    <ui:Button Content="3 semanas" Margin="0,0,8,8" Command="{Binding PauseCommand}" CommandParameter="21" />
+                    <ui:Button Content="4 semanas" Margin="0,0,8,8" Command="{Binding PauseCommand}" CommandParameter="28" />
+                    <ui:Button Content="5 semanas (máximo)" Margin="0,0,16,8" Command="{Binding PauseCommand}" CommandParameter="35" />
+                    <ui:Button Content="Retomar agora" Appearance="Primary" Icon="{ui:SymbolIcon PlayCircle24}" Margin="0,0,8,8" Command="{Binding ResumeUpdatesCommand}" />
+                </WrapPanel>
+                <ui:ProgressRing IsIndeterminate="True" Width="16" Height="16" HorizontalAlignment="Left"
+                                 Visibility="{Binding IsPauseBusy, Converter={StaticResource BoolToVis}}" />
+            </StackPanel>
+        </ui:Card>
+
+        <!-- Desempenho (reaproveita a lista padrão de otimizações) -->
+        <ui:TextBlock Text="Desempenho" FontTypography="Subtitle" Margin="0,24,0,8" />
+        <ui:TextBlock Text="{Binding Status}" Appearance="Secondary" Margin="0,0,0,8" />
+        <controls:TweakListView />
+    </StackPanel>
+</Page>

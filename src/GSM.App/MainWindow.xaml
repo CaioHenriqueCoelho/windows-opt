@@ -28,6 +28,7 @@
                 <ui:NavigationViewItem Content="Aplicativos do Windows" TargetPageType="{x:Type views:AppsPage}" Icon="{ui:SymbolIcon Apps24}" />
                 <ui:NavigationViewItem Content="Otimização Windows" TargetPageType="{x:Type views:WindowsTweaksPage}" Icon="{ui:SymbolIcon Gauge24}" />
                 <ui:NavigationViewItem Content="Otimização avançada" TargetPageType="{x:Type views:AdvancedTweaksPage}" Icon="{ui:SymbolIcon Rocket24}" />
+                <ui:NavigationViewItem Content="Segurança" TargetPageType="{x:Type views:SecurityPage}" Icon="{ui:SymbolIcon ShieldTask24}" />
                 <ui:NavigationViewItem Content="Rede" TargetPageType="{x:Type views:NetworkPage}" Icon="{ui:SymbolIcon Globe24}" />
                 <ui:NavigationViewItem Content="Limpeza" TargetPageType="{x:Type views:CleanupPage}" Icon="{ui:SymbolIcon Broom24}" />
                 <ui:NavigationViewItem Content="Benchmark" TargetPageType="{x:Type views:BenchmarkPage}" Icon="{ui:SymbolIcon DataHistogram24}" />
